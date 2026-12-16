@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Scrubbing a video now tells you why it fell back to arrow keys (the browser's "Allow JavaScript from Apple Events" switch, a refused Automation permission, no video in the tab, or Accessibility off) in a note on screen, and tries the smooth seek again on every slide, so turning the browser setting on works straight away. A progress overlay shows while you scrub.
+- Gestures can be limited to one app.
+- New slide actions: Move window and Hold click and drag.
+- 14 more presets (30 in all), and presets can be shared as `edgeslide://` links. Opening a link shows every rule, and anything that runs a command or opens an app, before it adds anything.
+- Magic Mouse support, off by default and untested on a real mouse.
+
 ## 1.0.0
 
 First public release.

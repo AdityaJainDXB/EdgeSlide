@@ -47,7 +47,7 @@ The pointer stays still while you slide. Without the key held, nothing happens, 
 
 The home screen lets you make a gesture out of four choices: **where** (four edges, four corners, three or four fingers), **what you do** (slide, tap, double-tap, triple-tap, press and hold, flick), **which keys you hold**, and **what happens**. That is over 30,000 combinations. *(Pro)*
 
-Things a gesture can do: volume, brightness, keyboard backlight, scrub video, skip tracks, scroll, switch apps, play/pause, mute, Mission Control, Spotlight, lock the screen, screenshots, dark mode, sleep the display, middle/right/double click, **open any app, website, file or folder**, **run a shell command or a Shortcut**, or **press any keyboard shortcut**. Sixteen ready-made presets are included, and you can export and import your setup.
+Things a gesture can do: volume, brightness, keyboard backlight, scrub video, skip tracks, scroll, switch apps, play/pause, mute, Mission Control, Spotlight, lock the screen, screenshots, dark mode, sleep the display, middle/right/double click, **open any app, website, file or folder**, **run a shell command or a Shortcut**, or **press any keyboard shortcut**. A gesture can also **move a window** or **hold the click and drag**, and any gesture can be limited to one app, so the same edge does different things in Safari and in Logic. Thirty ready-made presets are included, you can share one as an `edgeslide://` link, and you can export and import your setup.
 
 ## Free and Pro
 

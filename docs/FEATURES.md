@@ -28,8 +28,20 @@ In Safari, Chrome, Brave, Edge and Arc, the video element is seeked directly (fu
 
 ## The home screen
 
-Clickable trackpad map, the list of gestures with on/off switches, an editor with a **Try it** button, 16 presets, and Settings (export, import, reset).
+Clickable trackpad map, the list of gestures with on/off switches, an editor with a **Try it** button, 30 presets, and Settings (export, import, reset).
 
 ## Sharing presets
 
 Right-click a preset (or use **Copy my rules as a link**) to copy an `edgeslide://preset?d=…` link. Opening or pasting one lists its rules, and any app, file or shell command it runs, before anything is added.
+
+## Gestures per app
+
+Each gesture has an **App** setting. Leave it on Everywhere, or pick an app and the gesture only runs while that app is in front. If two gestures use the same edge, keys and movement, the one for the front app wins.
+
+## Move a window, hold and drag
+
+Two slide actions in the Pointer group. **Move window** moves the window under the pointer along the edge you slide (it uses Accessibility, so it works on windows without a normal title bar, but not on full-screen windows). **Hold click and drag** presses the mouse button when the slide starts, drags as you slide, and lets go when you stop. An edge only gives movement along its own direction, so the preset moves windows sideways.
+
+## Magic Mouse (experimental)
+
+Settings has **Use Magic Mouse** (off by default). When on, the sides of the mouse act as the left and right edges and the nose and back act as the top and bottom edges, using the same gestures as the trackpad. It has not been tried on a real Magic Mouse yet, so treat it as a preview.

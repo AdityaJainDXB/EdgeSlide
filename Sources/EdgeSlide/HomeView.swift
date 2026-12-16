@@ -429,11 +429,13 @@ private struct LicenseView: View {
         "Build your own gestures: taps, double and triple taps, press and hold, flicks",
         "Corners, plus three- and four-finger taps",
         "Scrub video like the old Touch Bar, keyboard backlight, scroll, skip tracks",
+        "Move a window or hold-and-drag with an edge slide",
+        "Different gestures in different apps",
         "Open any app, website, file or folder",
         "Run shell commands and Shortcuts, press any keyboard shortcut",
         "System actions: Mission Control, lock, screenshots, dark mode and more",
         "External monitor brightness over DDC",
-        "16 ready-made presets, export and import",
+        "30 ready-made presets, share them as links, export and import",
     ]
 
     var body: some View {
