@@ -269,7 +269,10 @@ private struct RuleRow: View {
                             .background(Capsule().fill(accent.opacity(0.18))).foregroundStyle(accent)
                     }
                 }
-                Text(rule.summary).font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Text(rule.summary).font(.caption).foregroundStyle(.secondary)
+                    if rule.isAppScoped { AppScopeTag(rule: rule) }
+                }
                 if !rule.action.isComplete {
                     Text("Needs a setting: finish it in the editor").font(.caption).foregroundStyle(.orange)
                 }

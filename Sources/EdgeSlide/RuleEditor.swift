@@ -18,7 +18,7 @@ struct RuleEditor: View {
     private var actions: [ActionKind] { draft.gesture == .slide ? ActionKind.continuous : ActionKind.discrete }
 
     private var conflict: Rule? {
-        store.rules.first { $0.id != draft.id && $0.spot == draft.spot && $0.gesture == draft.gesture && $0.mods == draft.mods }
+        store.rules.first { $0.sameTrigger(as: draft) }
     }
 
     var body: some View {
@@ -34,6 +34,7 @@ struct RuleEditor: View {
                     Picker("Gesture", selection: $draft.gesture) {
                         ForEach(gestures) { Text($0.title).tag($0) }
                     }
+                    AppScopePicker(rule: $draft)
                     HStack {
                         Text("While holding")
                         Spacer()
