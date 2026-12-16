@@ -27,6 +27,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if Settings.shared.showHomeAtLaunch { HomeWindow.shared.show() }
     }
 
+    // edgeslide://preset?d=... links. Always confirmed before anything is added.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls where url.scheme?.lowercased() == PresetLink.scheme {
+            HomeWindow.shared.show()
+            PresetLink.confirmImport(url.absoluteString)
+        }
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         HomeWindow.shared.show()
         return true
@@ -36,6 +44,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         engine.shutdown()
         MultitouchBridge.shared.stop()
     }
+}
+
+if ProcessInfo.processInfo.environment["EDGESLIDE_SELFTEST"] == "1" {
+    let ok = PresetLink.selfCheck()
+    print("PresetLink self-check:", ok ? "ok" : "FAILED")
+    exit(ok ? 0 : 1)
 }
 
 let app = NSApplication.shared

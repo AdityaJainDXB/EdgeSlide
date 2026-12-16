@@ -300,6 +300,7 @@ private struct PresetsView: View {
 
     var body: some View {
         ScrollView {
+            PresetLinkBar().padding([.horizontal, .top], 20)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 14)], spacing: 14) {
                 ForEach(Presets.all) { p in
                     HStack(alignment: .top, spacing: 12) {
@@ -324,6 +325,7 @@ private struct PresetsView: View {
                     }
                     .padding(14).frame(minHeight: 130, alignment: .topLeading)
                     .background(RoundedRectangle(cornerRadius: 14).fill(Color(nsColor: .controlBackgroundColor)))
+                    .contextMenu { Button("Copy link") { _ = PresetLink.copy(p.rules, title: p.title) } }
                 }
             }
             .padding(20)
