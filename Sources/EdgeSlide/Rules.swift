@@ -116,11 +116,13 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable {
     // Yours
     case openApp, openURL, openPath, runShell, runShortcut, keystroke
     case none
+    // Added later (keep new cases at the end so saved rules keep decoding)
+    case moveWindow, holdClickDrag
 
     var id: String { rawValue }
 
     var isContinuous: Bool {
-        [.volume, .brightness, .keyboardBrightness, .switchApps, .scrubVideo, .mediaSkip, .scroll].contains(self)
+        [.volume, .brightness, .keyboardBrightness, .switchApps, .scrubVideo, .mediaSkip, .scroll, .moveWindow, .holdClickDrag].contains(self)
     }
 
     static var continuous: [ActionKind] { allCases.filter { $0.isContinuous } }
@@ -147,7 +149,7 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable {
         case .brightnessUp, .brightnessDown, .keyboardBacklightUp, .keyboardBacklightDown,
              .sleepDisplay, .screenSaver, .toggleDarkMode: "Display"
         case .missionControl, .spotlight, .lockScreen, .screenshotToolbar, .screenshotScreen, .screenshotSelection: "System"
-        case .middleClick, .rightClick, .doubleClick: "Pointer"
+        case .middleClick, .rightClick, .doubleClick, .moveWindow, .holdClickDrag: "Pointer"
         case .openApp, .openURL, .openPath, .runShell, .runShortcut, .keystroke: "Yours"
         case .none: "None"
         }
@@ -192,6 +194,8 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable {
         case .runShell: "Run a shell command"
         case .runShortcut: "Run a Shortcuts shortcut"
         case .keystroke: "Press a keyboard shortcut"
+        case .moveWindow: "Move window"
+        case .holdClickDrag: "Hold click and drag"
         case .none: "Nothing"
         }
     }
@@ -225,6 +229,8 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable {
         case .runShell: "terminal.fill"
         case .runShortcut: "square.stack.3d.up.fill"
         case .keystroke: "keyboard"
+        case .moveWindow: "macwindow"
+        case .holdClickDrag: "hand.draw.fill"
         case .none: "nosign"
         }
     }

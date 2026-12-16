@@ -27,6 +27,8 @@ enum Presets {
                symbol: "arrow.up.and.down.text.horizontal", rules: [rule(.right, .slide, .scroll, mods: [.option])]),
         Preset(title: "Scrub video on the top edge", detail: "Hold Option and slide the top edge to seek through a video.",
                symbol: "forward.frame.fill", rules: [rule(.top, .slide, .scrubVideo, mods: [.option])]),
+        Preset(title: "Move a window with the bottom edge", detail: "Hold Control and slide the bottom edge to move the window under the pointer sideways.",
+               symbol: "macwindow", rules: [rule(.bottom, .slide, .moveWindow)]),
         Preset(title: "Three-finger tap = middle click", detail: "Tap with three fingers to middle-click. Turn off macOS's three-finger look-up first.",
                symbol: "cursorarrow.click", rules: [rule(.threeFinger, .tap, .middleClick, mods: [])]),
         Preset(title: "Four-finger tap: Mission Control", detail: "Tap with four fingers to open Mission Control.",
