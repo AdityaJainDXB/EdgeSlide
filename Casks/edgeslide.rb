@@ -1,6 +1,6 @@
 cask "edgeslide" do
   version "1.0.0"
-  sha256 "REPLACE_AFTER_FIRST_RELEASE"
+  sha256 "1a249a8f9c141b7c3bbe30243aa06295288e92261a9258e5077cddc527d99a10"
 
   url "https://github.com/AdityaJainDXB/EdgeSlide/releases/download/v#{version}/EdgeSlide-#{version}.zip"
   name "EdgeSlide"
