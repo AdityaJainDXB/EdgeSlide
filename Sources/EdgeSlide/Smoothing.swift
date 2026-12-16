@@ -49,24 +49,33 @@ final class LevelSmoother {
 
 /// Touch Bar-style video scrubbing. In a browser the video element is seeked directly, in
 /// proportion to your finger, which is smooth and works on YouTube. Everywhere else, or when
-/// the browser has not allowed it, it falls back to the Left/Right arrow keys.
+/// the browser has not allowed it (or the tab has no video), it falls back to the Left/Right
+/// arrow keys. Every failure is reported on screen, because a silent scrub looks broken.
 final class VideoScrubber {
     static let shared = VideoScrubber()
 
-    private struct Browser { let id: String; let script: (String) -> String }
+    private struct Browser {
+        let id: String
+        let name: String
+        /// Where the "allow JavaScript" switch lives, for the on-screen hint.
+        let menu: String
+        let script: (String) -> String
+    }
 
     private static let browsers: [Browser] = [
-        Browser(id: "com.apple.Safari") { js in
+        Browser(id: "com.apple.Safari", name: "Safari", menu: "Develop ▸ Developer Settings ▸ Allow JavaScript from Apple Events") { js in
             "tell application \"Safari\" to do JavaScript \"\(js)\" in current tab of front window" },
-        Browser(id: "com.google.Chrome") { js in
+        Browser(id: "com.google.Chrome", name: "Chrome", menu: "View ▸ Developer ▸ Allow JavaScript from Apple Events") { js in
             "tell application \"Google Chrome\" to execute active tab of front window javascript \"\(js)\"" },
-        Browser(id: "com.brave.Browser") { js in
+        Browser(id: "com.brave.Browser", name: "Brave", menu: "View ▸ Developer ▸ Allow JavaScript from Apple Events") { js in
             "tell application \"Brave Browser\" to execute active tab of front window javascript \"\(js)\"" },
-        Browser(id: "com.microsoft.edgemac") { js in
+        Browser(id: "com.microsoft.edgemac", name: "Edge", menu: "View ▸ Developer ▸ Allow JavaScript from Apple Events") { js in
             "tell application \"Microsoft Edge\" to execute active tab of front window javascript \"\(js)\"" },
-        Browser(id: "company.thebrowser.Browser") { js in
+        Browser(id: "company.thebrowser.Browser", name: "Arc", menu: "View ▸ Developer ▸ Allow JavaScript from Apple Events") { js in
             "tell application \"Arc\" to execute active tab of front window javascript \"\(js)\"" },
     ]
+
+    private enum Failure { case javaScriptOff, automationDenied, noVideo, other }
 
     private let queue = DispatchQueue(label: "edgeslide.scrub")
     private var pending: Double = 0
@@ -78,56 +87,125 @@ final class VideoScrubber {
         set { lock.lock(); blockedBrowsers = newValue; lock.unlock() }
     }
     private var arrowAccumulator: Double = 0
+    private var warnedAccessibility = false
 
     /// Full-width swipe is about two minutes of video.
     static let secondsPerUnit: Float = 150
 
     func scrub(seconds: Double) {
-        guard let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier else { return }
+        guard let app = NSWorkspace.shared.frontmostApplication, let id = app.bundleIdentifier else { return }
         if let browser = Self.browsers.first(where: { $0.id == id }), !browserBlocked.contains(id) {
             queue.async { [self] in
                 pending += seconds
                 if !running { running = true; flush(browser) }
             }
         } else {
-            // Arrow keys seek 5 s in most players.
-            arrowAccumulator += seconds
-            while abs(arrowAccumulator) >= 5 {
-                SystemControls.shared.scrub(forward: arrowAccumulator > 0)
-                arrowAccumulator += arrowAccumulator > 0 ? -5 : 5
-            }
+            sendArrowKeys(seconds)
         }
     }
 
-    func reset() { arrowAccumulator = 0 }
+    /// Called at the start of every slide. Forgetting the blocked browsers here means turning the
+    /// browser setting on works on the very next slide, with no restart.
+    func reset() {
+        arrowAccumulator = 0
+        browserBlocked = []
+    }
+
+    // MARK: Arrow keys
+
+    private func sendArrowKeys(_ seconds: Double) {
+        if !AXIsProcessTrusted() {
+            if !warnedAccessibility {
+                warnedAccessibility = true
+                report(symbol: "hand.raised.fill", "Accessibility is off for EdgeSlide, so it cannot press keys. Turn it on in System Settings ▸ Privacy & Security ▸ Accessibility.")
+            }
+            return
+        }
+        arrowAccumulator += seconds
+        // Arrow keys seek 5 s in most players.
+        while abs(arrowAccumulator) >= 5 {
+            let forward = arrowAccumulator > 0
+            SystemControls.shared.scrub(forward: forward)
+            arrowAccumulator += forward ? -5 : 5
+            DispatchQueue.main.async { HUD.shared.showIcon(symbol: forward ? "goforward.5" : "gobackward.5") }
+        }
+    }
+
+    // MARK: Direct seek in a browser
 
     private func flush(_ browser: Browser) {
         let seconds = pending
         pending = 0
         guard abs(seconds) > 0.05 else { running = false; return }
-        let js = "(function(){var v=document.querySelector('video');if(v){v.currentTime=Math.max(0,Math.min(v.duration||1e9,v.currentTime+(\(seconds))));return 'ok'}return 'none'})()"
+        // Returns "ok:<fraction played>" or "none" when the tab has no video.
+        let js = "(function(){var v=document.querySelector('video');if(v){v.currentTime=Math.max(0,Math.min(v.duration||1e9,v.currentTime+(\(seconds))));return 'ok:'+(v.duration>0?v.currentTime/v.duration:0)}return 'none'})()"
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
         p.arguments = ["-e", browser.script(js)]
-        let err = Pipe()
+        let err = Pipe(), out = Pipe()
         p.standardError = err
-        p.standardOutput = Pipe()
+        p.standardOutput = out
         do {
             try p.run()
-            p.waitUntilExit()
         } catch { running = false; return }
+        // Read before waiting so a full pipe can never stall osascript.
+        let errText = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        let outText = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        p.waitUntilExit()
+
+        var failure: Failure?
         if p.terminationStatus != 0 {
-            // Most often: "Allow JavaScript from Apple Events" is off, or Automation was refused.
-            browserBlocked = browserBlocked.union([browser.id])
-            DispatchQueue.main.async {
-                Live.shared.message = "Smooth scrubbing needs “Allow JavaScript from Apple Events” in your browser's developer menu. Using arrow keys instead."
-            }
-            // Replay the seek we could not do as arrow-key presses.
-            DispatchQueue.main.async { self.scrub(seconds: seconds) }
+            let e = errText.lowercased()
+            if e.contains("turned off") || e.contains("allow javascript") { failure = .javaScriptOff }
+            else if e.contains("-1743") || e.contains("not authorized") || e.contains("not allowed") { failure = .automationDenied }
+            else { failure = .other }
+        } else if outText.contains("none") {
+            failure = .noVideo
+        }
+
+        if let failure {
             running = false
+            pending = 0
+            // No video in this tab is not the browser's fault: use the keys this once and keep trying
+            // the direct seek. Anything else blocks the direct seek until the next slide.
+            if failure != .noVideo { browserBlocked = browserBlocked.union([browser.id]) }
+            let message: String
+            switch failure {
+            case .javaScriptOff:
+                message = "For smooth scrubbing in \(browser.name): \(browser.menu). Using arrow keys for now."
+            case .automationDenied:
+                message = "Allow EdgeSlide to control \(browser.name) in System Settings ▸ Privacy & Security ▸ Automation. Using arrow keys for now."
+            case .noVideo:
+                message = "No video found in this \(browser.name) tab. Using arrow keys."
+            case .other:
+                message = "\(browser.name) would not take the seek. Using arrow keys."
+            }
+            report(symbol: "exclamationmark.triangle.fill", message)
+            DispatchQueue.main.async { [self] in sendArrowKeys(seconds) }
             return
+        }
+
+        if let range = outText.range(of: "ok:"),
+           let fraction = Float(outText[range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)) {
+            DispatchQueue.main.async { HUD.shared.show(symbol: seconds > 0 ? "goforward" : "gobackward", level: fraction) }
         }
         // Anything that arrived while osascript ran goes out next.
         if abs(pending) > 0.05 { flush(browser) } else { running = false }
+    }
+
+    // MARK: Reporting
+
+    private var lastReport = ""
+    private var lastReportTime = Date.distantPast
+
+    /// Puts the reason in the Home window and on screen, once every few seconds at most.
+    private func report(symbol: String, _ text: String) {
+        DispatchQueue.main.async { [self] in
+            Live.shared.message = text
+            guard text != lastReport || Date().timeIntervalSince(lastReportTime) > 8 else { return }
+            lastReport = text
+            lastReportTime = Date()
+            HUD.shared.showNote(symbol: symbol, text: text)
+        }
     }
 }
