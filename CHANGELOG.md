@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Scrubbing a video now tells you why it fell back to arrow keys (the browser's "Allow JavaScript from Apple Events" switch, a refused Automation permission, no video in the tab, or Accessibility off) in a note on screen, and tries the smooth seek again on every slide, so turning the browser setting on works straight away. A progress overlay shows while you scrub.
 - Gestures can be limited to one app.
