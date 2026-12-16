@@ -25,7 +25,7 @@ The app holds only the **public** key (`LicenseKey.publicKeyHex` in `License.swi
 
 - It stops casual sharing of the feature switch: the free build and the paid build are the same binary, and Pro features simply don't run without a valid key.
 - It does not stop someone who edits the source and removes the check. The licence forbids that, but no offline scheme can prevent it. The price is low on purpose, so paying is easier than cracking.
-- Refunded keys keep working in the app until a revocation check is added (see [ROADMAP.md](../ROADMAP.md)).
+- Once a day the app sends the key id and a random per-Mac id to `POST /check`. The worker answers if the key was refunded or is on more than 3 Macs, and the app then switches Pro off. If the server can't be reached, nothing changes, so Pro keeps working offline. Keys the worker never sold (owner keys, keys sent by hand) are always accepted.
 
 ## Rotating the signing key
 

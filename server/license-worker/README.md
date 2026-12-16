@@ -6,6 +6,7 @@ A small Cloudflare Worker that turns a Whop payment into a signed licence key an
 | --- | --- |
 | `POST /whop-webhook` | Whop says a payment succeeded (or was refunded). One payment makes one key, emailed to the buyer. |
 | `POST /recover` | "Lost my key?" Sends the key for that email back to that email. Same answer whether or not the address bought anything. Five tries an hour per address. |
+| `POST /check` | The app's daily check: refunded? on more than 3 Macs? Takes a key id and a random Mac id. |
 | `GET /health` | `{ "ok": true }` |
 
 The key format is in [`src/key.js`](src/key.js) and [`docs/PROTECTING_PAID_FEATURES.md`](../../docs/PROTECTING_PAID_FEATURES.md). It is the same format the app checks offline, and the tests cross-check the shape.

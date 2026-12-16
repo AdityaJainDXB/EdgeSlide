@@ -1,6 +1,7 @@
 // EdgeSlide licence worker (Cloudflare Workers).
 //   POST /whop-webhook  Whop says a payment succeeded (or was refunded). One payment makes one signed key, emailed to the buyer.
 //   POST /recover       "Lost my key?" Sends the key for that email address to that same address. Never returns it in the response.
+//   POST /check         The app's daily check: refunded? too many Macs? (key id and a random Mac id only)
 //   GET  /health        Ok.
 // Secrets (set with `npx wrangler secret put NAME`, never in this file or wrangler.toml):
 //   SIGNING_KEY          the Ed25519 private key, 64 hex characters (its public half is in Sources/EdgeSlide/License.swift)
@@ -156,6 +157,7 @@ async function whopWebhook(env, request) {
   const hash = await emailHash(env, email);
   await putJSON(env, `order:${id}`, { id, payId, keyId, key, at: Date.now(), refunded: false });
   await env.KV.put(`tx:whop:${payId}`, id);
+  await env.KV.put(`key:${keyId}`, id);
   const list = (await getJSON(env, `email:${hash}`)) || [];
   list.push(id);
   await putJSON(env, `email:${hash}`, list);
@@ -189,6 +191,27 @@ async function recover(env, request) {
   return json({ ok: true, message: 'If that address bought EdgeSlide Pro, the key is on its way. Check spam too.' });
 }
 
+/** The app asks once a day: is this key still good, and is it on more than DEVICE_LIMIT Macs? Keys the worker never sold
+    (owner keys, keys sent by hand) are always fine. Only the key id and a random per-Mac id are sent. */
+async function check(env, request) {
+  const raw = await readBounded(request, 2048);
+  let body; try { body = JSON.parse(raw); } catch { throw new HTTPError(400, 'Bad JSON'); }
+  const keyId = String(body && body.keyId || ''), device = String(body && body.device || '');
+  if (!/^[0-9a-f]{16}$/.test(keyId) || !/^[0-9A-Fa-f-]{16,64}$/.test(device)) throw new HTTPError(400, 'Bad request');
+  const orderId = await env.KV.get(`key:${keyId}`);
+  const order = orderId && await getJSON(env, `order:${orderId}`);
+  if (!order) return json({ ok: true, known: false });
+  if (order.refunded) return json({ ok: false, reason: 'refunded' });
+  const limit = Number(env.DEVICE_LIMIT || 3);
+  const devices = Array.isArray(order.devices) ? order.devices : [];
+  if (!devices.includes(device)) {
+    if (devices.length >= limit) return json({ ok: false, reason: 'devices' });
+    devices.push(device);
+    await putJSON(env, `order:${order.id}`, { ...order, devices });
+  }
+  return json({ ok: true, devices: devices.length });
+}
+
 function cors(env, request) {
   const origin = request.headers.get('origin');
   const allowed = env.ALLOWED_ORIGIN || 'https://adityajaindxb.github.io';
@@ -205,6 +228,7 @@ export default {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
       if (url.pathname === '/health') return json({ ok: true }, 200, headers);
       if (request.method === 'POST' && url.pathname === '/whop-webhook') return await whopWebhook(env, request);
+      if (request.method === 'POST' && url.pathname === '/check') return await check(env, request);
       if (request.method === 'POST' && url.pathname === '/recover') {
         const res = await recover(env, request);
         for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);

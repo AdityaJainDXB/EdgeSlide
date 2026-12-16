@@ -10,10 +10,11 @@ First public release.
 - The pointer freezes while you slide, and nothing happens unless the key is held.
 - Home screen with a clickable trackpad map, a gesture editor (where, what you do, which keys, what happens), 16 presets, and export and import.
 - Free tier: the three edge sliders, any key, swap edges, haptics, precision, edge width, pause per app, launch at login.
+- A once-a-day licence check (refunds, 3 Macs) and an update notice from GitHub (can be switched off).
 - Pro (a $5 one-time key): custom gestures, corners and multi-finger gestures, open apps/URLs/files, shell commands and Shortcuts, keyboard shortcuts, system actions, video scrubbing, keyboard backlight, external monitor brightness, presets, export and import.
 
 Known limits:
 
-- External monitor brightness uses DDC on Apple silicon. It has not been tested on every display.
+- The app is universal (Apple silicon and Intel) but has only been tested on Apple silicon. External monitor brightness uses DDC on Apple silicon only. It has not been tested on every display.
 - The app is ad-hoc signed and not notarized, so macOS asks you to allow it the first time, and again for Accessibility after each update.
-- "Up to 3 Macs" is a licence term. The app does not check it.
+- The 3-Mac limit and refund check run once a day when the Mac is online; offline, Pro keeps working.

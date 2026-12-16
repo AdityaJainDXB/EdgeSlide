@@ -98,3 +98,21 @@ test('recover is rate limited', async () => {
   for (let i = 0; i < 6; i++) last = await worker.fetch(new Request('https://w.example/recover', { method: 'POST', body: JSON.stringify({ email: 'a@b.co' }) }), e);
   assert.equal(last.status, 429);
 });
+
+test('check: a sold key is fine on 3 Macs, refused on a 4th, and a refund turns it off', async () => {
+  const e = env();
+  await worker.fetch(signed(payment()), e);
+  const keyId = [...e.KV._m.keys()].find((k) => k.startsWith('key:')).slice(4);
+  const ask = (device) => worker.fetch(new Request('https://w.example/check', { method: 'POST', body: JSON.stringify({ keyId, device }) }), e).then((r) => r.json());
+  for (const d of ['aaaaaaaa-aaaa-aaaa', 'bbbbbbbb-bbbb-bbbb', 'cccccccc-cccc-cccc']) assert.equal((await ask(d)).ok, true);
+  assert.equal((await ask('aaaaaaaa-aaaa-aaaa')).ok, true);          // a Mac it already knows
+  assert.deepEqual(await ask('dddddddd-dddd-dddd'), { ok: false, reason: 'devices' });
+  await worker.fetch(signed({ type: 'refund.created', data: { id: 'ref_1', payment_id: 'pay_123' } }), e);
+  assert.deepEqual(await ask('aaaaaaaa-aaaa-aaaa'), { ok: false, reason: 'refunded' });
+});
+
+test('check: a key the worker never sold is fine', async () => {
+  const e = env();
+  const r = await worker.fetch(new Request('https://w.example/check', { method: 'POST', body: JSON.stringify({ keyId: '0123456789abcdef', device: 'eeeeeeee-eeee-eeee' }) }), e);
+  assert.deepEqual(await r.json(), { ok: true, known: false });
+});

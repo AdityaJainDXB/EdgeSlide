@@ -55,6 +55,11 @@ final class Settings {
     }
 
     /// macOS already draws its own volume/brightness indicator, so ours is opt-in.
+    var checkUpdates: Bool {
+        get { flag("checkUpdates", true) }
+        set { d.set(newValue, forKey: "checkUpdates") }
+    }
+
     var showOverlay: Bool {
         get { flag("showOverlay", false) }
         set { d.set(newValue, forKey: "showOverlay") }
@@ -72,7 +77,7 @@ final class Settings {
 
     func resetToDefaults() {
         for key in ["enabled", "edgeWidth", "haptics", "freezeCursor", "precision",
-                    "externalBrightness", "showOverlay", "showHomeAtLaunch", "pausedApps"] {
+                    "externalBrightness", "checkUpdates", "showOverlay", "showHomeAtLaunch", "pausedApps"] {
             d.removeObject(forKey: key)
         }
     }

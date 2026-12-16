@@ -14,5 +14,6 @@ Source-available macOS menu-bar app (Swift, SwiftPM) that turns trackpad edges i
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 16 Dec 2026: daily licence check (refunds, 3 Macs) via POST /check, optional GitHub update notice, universal build, privacy wording updated. Open: re-tag mac-v1.0.0 for the release; MAIL_API_KEY, WHOP_WEBHOOK_SECRET, verified MAIL_FROM; Intel untested.
 - 16 Dec 2026: licence worker deployed to Cloudflare (edgeslide-licenses, own KV namespace; SIGNING_KEY and EMAIL_PEPPER set). Open: MAIL_API_KEY, WHOP_WEBHOOK_SECRET and a verified MAIL_FROM still to set; WORKER/CHECKOUT in web/pro.html empty; Whop plan hidden.
 - 16 Dec 2026: first commit: app, licence key check, Pro tab, licence worker (not deployed), website (GitHub Pages), docs. Open: worker not deployed, Whop plan hidden, no release built yet.

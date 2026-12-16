@@ -3,8 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION=$(tr -d '[:space:]' < Resources/VERSION)
-swift build -c release
-BIN=$(swift build -c release --show-bin-path)/EdgeSlide
+ARCHS=(--arch arm64 --arch x86_64)
+swift build -c release "${ARCHS[@]}"
+BIN=$(swift build -c release "${ARCHS[@]}" --show-bin-path)/EdgeSlide
 APP=build/EdgeSlide.app
 rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS"
 mkdir -p "$APP/Contents/Resources"

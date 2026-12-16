@@ -32,4 +32,4 @@ The check lives in one place, `Entitlements.isFree(_:)` in [`Sources/EdgeSlide/L
 
 - One payment of **$5**, once. No subscription. Every 1.x update is included.
 - A signed key, checked **offline** by the app. See [PROTECTING_PAID_FEATURES.md](PROTECTING_PAID_FEATURES.md).
-- Licence term: up to 3 of your Macs. The app doesn't count devices.
+- Up to 3 of your Macs. The licence server counts Macs by a random id and refuses a fourth.

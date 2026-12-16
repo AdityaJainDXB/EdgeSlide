@@ -40,6 +40,17 @@ enum LicenseKey {
         return out
     }
 
+    /// The 8-byte key id (hex) inside a genuine key, or nil.
+    static func keyID(_ raw: String) -> String? {
+        var text = raw.uppercased().filter { !$0.isWhitespace }
+        guard text.hasPrefix("EDGE-"), verify(raw) != nil else { return nil }
+        text.removeFirst(5)
+        guard let dash = text.firstIndex(of: "-") else { return nil }
+        text = String(text[text.index(after: dash)...]).replacingOccurrences(of: "-", with: "")
+        guard let bytes = decodeBase32(text), bytes.count >= 12 else { return nil }
+        return bytes.prefix(12).dropFirst(2).map { String(format: "%02x", $0) }.joined()
+    }
+
     /// The tier a key proves, or nil when it is not a genuine key.
     static func verify(_ raw: String) -> Tier? {
         var text = raw.uppercased().filter { !$0.isWhitespace }
@@ -94,6 +105,7 @@ final class Entitlements: ObservableObject {
         guard let t = LicenseKey.verify(key) else { return false }
         UserDefaults.standard.set(key.trimmingCharacters(in: .whitespacesAndNewlines), forKey: storeKey)
         tier = t
+        if t == .pro { Task { @MainActor in await OnlineChecks.shared.checkLicense() } }
         return true
     }
 

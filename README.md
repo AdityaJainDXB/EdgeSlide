@@ -11,7 +11,7 @@ Free to use, source-available. Pro is $5 once, no subscription.</p>
 <p align="center">
   <a href="https://github.com/AdityaJainDXB/EdgeSlide/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/AdityaJainDXB/EdgeSlide?color=7c5cff&label=release"></a>
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-7c5cff">
-  <img alt="Apple silicon" src="https://img.shields.io/badge/Apple%20silicon-7c5cff">
+  <img alt="Apple silicon and Intel" src="https://img.shields.io/badge/Apple%20silicon%20%7C%20Intel-7c5cff">
   <a href="LICENSE"><img alt="Source-available licence" src="https://img.shields.io/badge/license-source--available-7c5cff"></a>
   <a href="https://adityajaindxb.github.io/EdgeSlide/"><img alt="Website" src="https://img.shields.io/website?url=https%3A%2F%2Fadityajaindxb.github.io%2FEdgeSlide%2F&label=Website&up_message=online&down_message=offline&up_color=2ea043"></a>
 </p>
@@ -69,7 +69,7 @@ brew install --cask edgeslide
 3. Open **System Settings → Privacy & Security → Accessibility** and switch EdgeSlide on. It needs this to read the trackpad and to send the actions. macOS asks again after an update; that is normal for an app that isn't notarized.
 4. Hold <kbd>⌃</kbd> and slide along the right edge.
 
-Needs macOS 13 or later on an Apple silicon Mac. Works on the built-in trackpad and on a Magic Trackpad. A Magic Mouse is ignored on purpose.
+Needs macOS 13 or later. It is a universal app (Apple silicon and Intel); it has only been tested on Apple silicon, and external-monitor brightness is Apple silicon only. Works on the built-in trackpad and on a Magic Trackpad. A Magic Mouse is ignored on purpose.
 
 ### Scrubbing video smoothly
 
@@ -81,7 +81,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 
-EdgeSlide runs on your Mac. No analytics, no accounts, no ads. It reads touches from the trackpad only to work out where your finger is, and does not store or send them. The app itself makes no network connections at all. Your key is checked on your Mac, offline.
+EdgeSlide runs on your Mac. No analytics, no accounts, no ads. It reads touches from the trackpad only to work out where your finger is, and does not store or send them. Your key is checked on your Mac, offline. Apart from that, EdgeSlide makes two small requests: once a day a Pro key's id and a random per-Mac id go to the licence server to see if it was refunded or is on too many Macs (if the server can't be reached, nothing changes), and once a day the app asks GitHub for the latest version number (you can switch that off in Settings). Nothing else is ever sent.
 
 ## Building it yourself
 

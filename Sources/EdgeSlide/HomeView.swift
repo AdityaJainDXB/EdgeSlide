@@ -19,6 +19,7 @@ private let accent = Color(red: 0.43, green: 0.30, blue: 0.95)
 struct HomeView: View {
     @ObservedObject private var store = RuleStore.shared
     @ObservedObject private var live = Live.shared
+    @ObservedObject private var online = OnlineChecks.shared
     @ObservedObject private var ent = Entitlements.shared
     @State private var tab: Tab = Tab(rawValue: ProcessInfo.processInfo.environment["EDGESLIDE_TAB"] ?? "") ?? .gestures
     @State private var selected: Spot?
@@ -83,6 +84,11 @@ struct HomeView: View {
             if trusted {
                 Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(accent)
                 Text(live.message).lineLimit(1)
+                if let v = online.updateVersion {
+                    Spacer()
+                    Button("Version \(v) is out") { NSWorkspace.shared.open(URL(string: "https://github.com/AdityaJainDXB/EdgeSlide/releases/latest")!) }
+                        .buttonStyle(.link)
+                }
             } else {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 Text("EdgeSlide needs Accessibility access to read the trackpad and send actions.")
@@ -346,6 +352,7 @@ private struct SettingsView: View {
                 Toggle("Haptic feedback", isOn: bind({ s.haptics }, { s.haptics = $0 }))
                 Toggle("Freeze the pointer while sliding volume or brightness", isOn: bind({ s.freezeCursor }, { s.freezeCursor = $0 }))
                 Toggle("Precision mode (sliders move at half speed)", isOn: bind({ s.precision }, { s.precision = $0 }))
+                Toggle("Check GitHub once a day for a new version", isOn: bind({ s.checkUpdates }, { s.checkUpdates = $0 }))
                 Toggle("Show EdgeSlide's own level overlay", isOn: bind({ s.showOverlay }, { s.showOverlay = $0 }))
                 Toggle("Brightness follows the display under the pointer (external monitors via DDC) · Pro",
                        isOn: bind({ s.externalBrightness }, { s.externalBrightness = $0 }))
