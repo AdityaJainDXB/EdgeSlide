@@ -183,6 +183,8 @@ final class GestureEngine {
             tr.smoother = LevelSmoother(start: tr.level) { [controls] in controls.setKeyboardBrightness($0) }
         case .scrubVideo: VideoScrubber.shared.reset()
         case .switchApps: controls.appSwitcherBegin()
+        case .moveWindow: PointerDrag.shared.beginMoveWindow()
+        case .holdClickDrag: PointerDrag.shared.beginHold()
         default: break
         }
         tr.applied = tr.level
@@ -229,6 +231,8 @@ final class GestureEngine {
         case .scroll:
             let pixels = delta * 1400
             if vertical { controls.scroll(dx: 0, dy: -pixels) } else { controls.scroll(dx: pixels, dy: 0) }
+        case .moveWindow: PointerDrag.shared.moveWindow(by: CGFloat(delta), vertical: vertical)
+        case .holdClickDrag: PointerDrag.shared.holdDrag(by: CGFloat(delta), vertical: vertical)
         default:
             break
         }
@@ -265,6 +269,7 @@ final class GestureEngine {
         tr.smoother?.finish()
         if tr.frozen { CursorFreezer.shared.release() }
         if tr.engaged, tr.kind == .switchApps { controls.appSwitcherEnd() }
+        if tr.engaged, tr.kind == .moveWindow || tr.kind == .holdClickDrag { PointerDrag.shared.releaseAll() }
     }
 
     /// Always re-attach the cursor, even when the app quits mid-slide.
