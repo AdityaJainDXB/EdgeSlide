@@ -14,8 +14,8 @@ WHOP_PLAN_PRO = "plan_8Vpl1pwPtgtqY"
 SITE_URL = "https://adityajaindxb.github.io/EdgeSlide/"
 ALLOWED_ORIGIN = "https://adityajaindxb.github.io"
 # The address licence emails come from. It must be a sender you have verified with your mail service.
-MAIL_FROM = "REPLACE_WITH_VERIFIED_SENDER"
-MAIL_PROVIDER = "brevo"           # or "resend"
+MAIL_FROM = "onboarding@resend.dev"   # Resend test sender: it only reaches the Resend account owner. Email is a bonus; the key is shown on the thank-you page.
+MAIL_PROVIDER = "resend"
 
 # Secrets are NOT set here. Run `npx wrangler secret put <NAME>` for each of:
 #   SIGNING_KEY  WHOP_WEBHOOK_SECRET  EMAIL_PEPPER  MAIL_API_KEY

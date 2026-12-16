@@ -41,16 +41,16 @@
   <h2>How buying works</h2>
   <ul>
     <li>You pay on Whop, by card or Apple Pay. EdgeSlide never sees your card.</li>
-    <li>Your key is emailed to the address you paid with, usually within a couple of minutes. Check spam too.</li>
+    <li>Your key is shown on the thank-you page right after you pay. Save it, and keep your Whop receipt: its payment ID gets the key back later.</li>
     <li>Open EdgeSlide, go to the <em>Pro</em> tab, paste the key and press <em>Activate</em>. It is checked on your Mac, offline.</li>
     <li>All sales are final, except where the law requires a refund. See the <a href="terms.html">terms</a>.</li>
   </ul>
 
   <h2 id="recover">Lost my key?</h2>
-  <p>Enter the email you paid with. If it matches a purchase, the key is sent to that address again. It is never shown on this page.</p>
+  <p>Enter the payment ID from your Whop receipt (it starts with <em>pay_</em>). Your key is shown on this page.</p>
   <form class="recover" id="recoverForm">
-    <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required aria-label="Email address you paid with">
-    <button class="btn" type="submit" id="recoverBtn">Send my key again</button>
+    <input type="text" id="payId" placeholder="pay_..." autocomplete="off" required aria-label="Payment ID from your Whop receipt">
+    <button class="btn" type="submit" id="recoverBtn">Show my key</button>
   </form>
   <p class="note" id="recoverMsg" role="status"></p>
 </div>
@@ -58,23 +58,30 @@
 <footer><div class="in"><span>© 2026 Aditya Jain</span><a href="./">Home</a><a href="pro.html">Pricing</a><a href="support.html">Support</a><a href="terms.html">Terms and privacy</a><a class="sp" href="https://github.com/AdityaJainDXB/EdgeSlide">GitHub</a></div></footer>
 <script>
 // Set these two when sales open (see server/license-worker/README.md). Empty means "not on sale yet".
-const WORKER = '';
+const WORKER = 'https://edgeslide-licenses.adityajain1225.workers.dev';
 const CHECKOUT = '';
+
+function claimKey(payId, out, btn){
+  out.textContent='Looking for your key...';
+  if(btn) btn.disabled=true;
+  var tries=0;
+  (function go(){
+    fetch(WORKER+'/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({payId:payId})})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(x){
+        if(x.ok&&x.j.key){out.innerHTML='Your key (paste it in EdgeSlide, Pro tab):<br><code style="display:block;margin-top:10px;padding:14px;border-radius:12px;background:#16131f;border:1px solid #2a2638;font:600 14px/1.5 var(--mono);word-break:break-all;user-select:all">'+x.j.key+'</code><span class="note">Save it somewhere safe. You can always get it again with this payment ID.</span>';if(btn)btn.disabled=false}
+        else if(++tries<6&&x.j.error&&/No key yet/.test(x.j.error)){setTimeout(go,4000)}
+        else{out.textContent=x.j.error||'Something went wrong.';if(btn)btn.disabled=false}
+      })
+      .catch(function(){out.textContent='Could not reach the server. Try again in a minute.';if(btn)btn.disabled=false});
+  })();
+}
 (function(){
   var buy=document.getElementById('buy'),note=document.getElementById('buyNote');
-  if(CHECKOUT){buy.href=CHECKOUT;buy.removeAttribute('aria-disabled');buy.textContent='Get Pro · $5 once';note.textContent='Secure checkout on Whop. Your key arrives by email.'}
+  if(CHECKOUT){buy.href=CHECKOUT;buy.removeAttribute('aria-disabled');buy.textContent='Get Pro · $5 once';note.textContent='Secure checkout on Whop. Your key appears right after you pay.'}
   else{buy.addEventListener('click',function(e){e.preventDefault()})}
   var form=document.getElementById('recoverForm'),msg=document.getElementById('recoverMsg'),btn=document.getElementById('recoverBtn');
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    if(!WORKER){msg.textContent='Key recovery opens when sales do.';return}
-    btn.disabled=true;msg.textContent='Sending...';
-    fetch(WORKER+'/recover',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value})})
-      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-      .then(function(x){msg.textContent=x.ok?x.j.message:(x.j.error||'Something went wrong.')})
-      .catch(function(){msg.textContent='Could not reach the server. Try again in a minute.'})
-      .then(function(){btn.disabled=false});
-  });
+  form.addEventListener('submit',function(e){e.preventDefault();if(!WORKER){msg.textContent='Key recovery opens when sales do.';return}claimKey(document.getElementById('payId').value.trim(),msg,btn)});
 })();
 </script>
 </body>

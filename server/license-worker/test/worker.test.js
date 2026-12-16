@@ -116,3 +116,14 @@ test('check: a key the worker never sold is fine', async () => {
   const r = await worker.fetch(new Request('https://w.example/check', { method: 'POST', body: JSON.stringify({ keyId: '0123456789abcdef', device: 'eeeeeeee-eeee-eeee' }) }), e);
   assert.deepEqual(await r.json(), { ok: true, known: false });
 });
+
+test('claim: the payment id returns the key, a refund or a stranger gets nothing', async () => {
+  const e = env();
+  await worker.fetch(signed(payment()), e);
+  const ask = (payId) => worker.fetch(new Request('https://w.example/claim', { method: 'POST', body: JSON.stringify({ payId }) }), e);
+  const ok = await (await ask('pay_123')).json();
+  assert.match(ok.key, /^EDGE-PRO-/);
+  assert.equal((await ask('pay_999')).status, 404);
+  await worker.fetch(signed({ type: 'refund.created', data: { id: 'ref_1', payment_id: 'pay_123' } }), e);
+  assert.equal((await ask('pay_123')).status, 404);
+});

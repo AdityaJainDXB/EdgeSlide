@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thank you | EdgeSlide</title>
-<meta name="description" content="Thank you for buying EdgeSlide Pro. Your key is on its way by email.">
+<meta name="description" content="Thank you for buying EdgeSlide Pro. Your key is shown here.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#09080d">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://adityajaindxb.github.io/EdgeSlide/thanks.html">
 <meta property="og:site_name" content="EdgeSlide">
 <meta property="og:title" content="Thank you | EdgeSlide">
-<meta property="og:description" content="Thank you for buying EdgeSlide Pro. Your key is on its way by email.">
+<meta property="og:description" content="Thank you for buying EdgeSlide Pro. Your key is shown here.">
 <meta property="og:image" content="https://adityajaindxb.github.io/EdgeSlide/assets/og.png">
 <meta property="og:url" content="https://adityajaindxb.github.io/EdgeSlide/thanks.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,15 +26,42 @@
 <main><div class="prose">
 <h1>Thank you!</h1>
 <p>Your payment went through.</p>
-<h2>Your key is on its way</h2>
+<h2>Your key</h2>
+<div id="keyBox" class="notice" role="status">Looking for your key...</div>
 <ul>
-<li>We email your key to the address you gave when you paid. It usually arrives within a couple of minutes.</li>
-<li>Check your spam or junk folder too. The email is from EdgeSlide.</li>
 <li>Open EdgeSlide, go to the <em>Pro</em> tab, paste the key and press <em>Activate</em>.</li>
+<li>Keep your Whop receipt. Its payment ID (it starts with <em>pay_</em>) gets your key back any time on the <a href="pro.html#recover">pricing page</a>.</li>
 </ul>
-<h2>Nothing arrived?</h2>
-<p>If you paid with Apple's "Hide My Email" or a <em>privaterelay.appleid.com</em> address, Apple often blocks our email. Wait ten minutes, then use <a href="pro.html#recover">Lost my key?</a> with the same address. Still nothing: open an <a href="https://github.com/AdityaJainDXB/EdgeSlide/issues/new/choose">issue</a> titled "Key not received" with the time you paid. Please don't post your key or your email address.</p>
+<h2>Key not showing?</h2>
+<p>Paste the payment ID from your Whop receipt here:</p>
+<form class="recover" id="f"><input type="text" id="payId" placeholder="pay_..." autocomplete="off" required aria-label="Payment ID"><button class="btn" type="submit">Show my key</button></form>
+<p class="note">Still nothing: open an <a href="https://github.com/AdityaJainDXB/EdgeSlide/issues/new/choose">issue</a> titled "Key not received" with the time you paid. Please don't post your key.</p>
 <p style="margin-top:22px"><a href="./">Back to the home page</a></p>
 </div></main>
 <footer><div class="in"><span>© 2026 Aditya Jain</span><a href="./">Home</a><a href="pro.html">Pricing</a><a href="support.html">Support</a><a href="terms.html">Terms and privacy</a><a class="sp" href="https://github.com/AdityaJainDXB/EdgeSlide">GitHub</a></div></footer>
+<script>
+const WORKER = 'https://edgeslide-licenses.adityajain1225.workers.dev';
+
+function claimKey(payId, out, btn){
+  out.textContent='Looking for your key...';
+  if(btn) btn.disabled=true;
+  var tries=0;
+  (function go(){
+    fetch(WORKER+'/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({payId:payId})})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(x){
+        if(x.ok&&x.j.key){out.innerHTML='Your key (paste it in EdgeSlide, Pro tab):<br><code style="display:block;margin-top:10px;padding:14px;border-radius:12px;background:#16131f;border:1px solid #2a2638;font:600 14px/1.5 var(--mono);word-break:break-all;user-select:all">'+x.j.key+'</code><span class="note">Save it somewhere safe. You can always get it again with this payment ID.</span>';if(btn)btn.disabled=false}
+        else if(++tries<6&&x.j.error&&/No key yet/.test(x.j.error)){setTimeout(go,4000)}
+        else{out.textContent=x.j.error||'Something went wrong.';if(btn)btn.disabled=false}
+      })
+      .catch(function(){out.textContent='Could not reach the server. Try again in a minute.';if(btn)btn.disabled=false});
+  })();
+}
+(function(){
+  var box=document.getElementById('keyBox'),q=new URLSearchParams(location.search);
+  var id=q.get('payment_id')||q.get('receipt_id')||q.get('payment')||q.get('pay');
+  if(id&&/^[A-Za-z0-9_-]{4,80}$/.test(id)){claimKey(id,box)}else{box.textContent='Enter your payment ID below to see your key.'}
+  document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();claimKey(document.getElementById('payId').value.trim(),box)});
+})();
+</script>
 </body></html>

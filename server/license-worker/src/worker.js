@@ -1,6 +1,7 @@
 // EdgeSlide licence worker (Cloudflare Workers).
 //   POST /whop-webhook  Whop says a payment succeeded (or was refunded). One payment makes one signed key, emailed to the buyer.
 //   POST /recover       "Lost my key?" Sends the key for that email address to that same address. Never returns it in the response.
+//   POST /claim         The buyer gives the Whop payment id and gets the key back on the page (no email needed)
 //   POST /check         The app's daily check: refunded? too many Macs? (key id and a random Mac id only)
 //   GET  /health        Ok.
 // Secrets (set with `npx wrangler secret put NAME`, never in this file or wrangler.toml):
@@ -212,6 +213,24 @@ async function check(env, request) {
   return json({ ok: true, devices: devices.length });
 }
 
+/** No email needed: the buyer gives the payment id from their Whop receipt and gets the key back on the page.
+    Rate limited, and a refunded payment gets nothing. */
+async function claim(env, request) {
+  const raw = await readBounded(request, 2048);
+  let body; try { body = JSON.parse(raw); } catch { throw new HTTPError(400, 'Bad JSON'); }
+  const payId = String(body && body.payId || '').trim();
+  if (!/^[A-Za-z0-9_-]{4,80}$/.test(payId)) throw new HTTPError(400, 'That does not look like a payment ID.');
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const rateKey = `rate:claim:${await sha256(ip)}`;
+  const tries = Number(await env.KV.get(rateKey) || 0);
+  if (tries >= 10) throw new HTTPError(429, 'Too many tries. Please wait an hour.');
+  await env.KV.put(rateKey, String(tries + 1), { expirationTtl: 3600 });
+  const orderId = await env.KV.get(`tx:whop:${payId}`);
+  const order = orderId && await getJSON(env, `order:${orderId}`);
+  if (!order || order.refunded) return json({ ok: false, error: 'No key yet for that payment. If you just paid, wait a minute and try again.' }, 404);
+  return json({ ok: true, key: order.key });
+}
+
 function cors(env, request) {
   const origin = request.headers.get('origin');
   const allowed = env.ALLOWED_ORIGIN || 'https://adityajaindxb.github.io';
@@ -228,6 +247,11 @@ export default {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
       if (url.pathname === '/health') return json({ ok: true }, 200, headers);
       if (request.method === 'POST' && url.pathname === '/whop-webhook') return await whopWebhook(env, request);
+      if (request.method === 'POST' && url.pathname === '/claim') {
+        const res = await claim(env, request);
+        for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);
+        return res;
+      }
       if (request.method === 'POST' && url.pathname === '/check') return await check(env, request);
       if (request.method === 'POST' && url.pathname === '/recover') {
         const res = await recover(env, request);

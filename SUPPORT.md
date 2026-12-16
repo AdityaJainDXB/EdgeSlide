@@ -11,7 +11,7 @@
 ## Licence keys
 
 - **Where do I paste it?** EdgeSlide → **Pro** tab → paste → **Activate**.
-- **I lost my key.** Use [Lost my key?](https://adityajaindxb.github.io/EdgeSlide/pro.html#recover) with the email you paid with. It is sent to that address.
+- **I lost my key.** Use [Lost my key?](https://adityajaindxb.github.io/EdgeSlide/pro.html#recover) with the payment ID from your Whop receipt.
 - **Nothing arrived.** Check spam. If you paid with Apple's Hide My Email, the mail can be blocked; open an [issue](https://github.com/AdityaJainDXB/EdgeSlide/issues/new/choose) titled "Key not received" with the time you paid. **Do not post your key or your email address in a public issue.**
 - **Devices.** One key works on up to 3 of your Macs.
 
