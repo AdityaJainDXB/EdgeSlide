@@ -1,11 +1,12 @@
 name = "edgeslide-licenses"
 main = "src/worker.js"
 compatibility_date = "2026-09-01"
+preview_urls = false
 
 # Filled in by scripts/setup.sh (it creates the KV namespace and writes its id here).
 [[kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_KV_ID"
+id = "9f8da936c25f424e8f98f5048930d567"
 
 [vars]
 # Whop plan id of the $5 EdgeSlide Pro plan (not secret). Whop business: EdgeSlide.

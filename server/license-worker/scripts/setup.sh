@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "1/3  Creating the KV namespace..."
-npx wrangler kv namespace create LICENSES
+npx wrangler kv namespace create EDGESLIDE_LICENSES
 echo "     Copy the id it printed into wrangler.toml (kv_namespaces.id), and set MAIL_FROM."
 read -r -p "     Press Enter once wrangler.toml is updated... " _
 
