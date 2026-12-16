@@ -44,4 +44,4 @@ Two slide actions in the Pointer group. **Move window** moves the window under t
 
 ## Magic Mouse (experimental)
 
-Settings has **Use Magic Mouse** (off by default). When on, the sides of the mouse act as the left and right edges and the nose and back act as the top and bottom edges, using the same gestures as the trackpad. It has not been tried on a real Magic Mouse yet, so treat it as a preview.
+Settings has **Use Magic Mouse** (Pro, off by default). When on, the sides of the mouse act as the left and right edges and the nose and back act as the top and bottom edges, using the same gestures as the trackpad. It has not been tried on a real Magic Mouse yet, so treat it as a preview.

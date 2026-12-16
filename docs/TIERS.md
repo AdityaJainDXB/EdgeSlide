@@ -29,7 +29,7 @@ The check lives in one place, `Entitlements.isFree(_:)` in [`Sources/EdgeSlide/L
 | Gestures limited to one app | Free for the three sliders, Pro for the rest | The scope is only a filter. What the gesture does decides the tier. |
 | 30 presets | Pro | Time-savers for people who build gestures. |
 | Share a preset as a link, import one | Free to copy and read; running the rules still follows the tiers | Links spread the app. Pro rules in a link appear in the list but stay locked without a key. |
-| Magic Mouse (experimental, off by default) | Same as the trackpad | It reuses your rules, so the same free and Pro split applies. |
+| Magic Mouse (experimental, off by default) | Pro | A hardware extra that is still being tested. |
 | Export and import | Pro | Same. |
 
 ## What the key is

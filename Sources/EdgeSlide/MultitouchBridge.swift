@@ -105,7 +105,7 @@ final class MultitouchBridge {
                 var w: Int32 = 0, h: Int32 = 0
                 dimensions(device, &w, &h)
                 if h >= w {
-                    if Settings.shared.useMagicMouse, MagicMouse.isMouse(device, handle: handle, width: w, height: h) {
+                    if Settings.shared.useMagicMouse, Entitlements.shared.isPro, MagicMouse.isMouse(device, handle: handle, width: w, height: h) {
                         register(device, mouseFrameCallback)
                         startDevice(device, 0)
                         mice.append(device)

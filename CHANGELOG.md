@@ -6,7 +6,7 @@
 - Gestures can be limited to one app.
 - New slide actions: Move window and Hold click and drag.
 - 14 more presets (30 in all), and presets can be shared as `edgeslide://` links. Opening a link shows every rule, and anything that runs a command or opens an app, before it adds anything.
-- Magic Mouse support, off by default and untested on a real mouse.
+- Magic Mouse support (Pro), off by default and untested on a real mouse.
 
 ## 1.0.0
 
