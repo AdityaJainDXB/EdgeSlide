@@ -42,17 +42,40 @@ private let frameCallback: MTCallback = { _, data, count, timestamp, _ in
     MultitouchBridge.shared.deliver(points, timestamp)
 }
 
+// Magic Mouse frames come through their own callback so the trackpad path stays as it was.
+private let mouseFrameCallback: MTCallback = { _, data, count, timestamp, _ in
+    var points: [TouchPoint] = []
+    if let data, count > 0, count < 32 {
+        for i in 0..<Int(count) {
+            let p = data + i * touchStride
+            points.append(TouchPoint(
+                id: p.load(fromByteOffset: Offset.identifier, as: Int32.self),
+                state: p.load(fromByteOffset: Offset.state, as: Int32.self),
+                x: p.load(fromByteOffset: Offset.x, as: Float.self),
+                y: p.load(fromByteOffset: Offset.y, as: Float.self),
+                size: p.load(fromByteOffset: Offset.size, as: Float.self)))
+        }
+    }
+    MultitouchBridge.shared.deliverMouse(points, timestamp)
+}
+
 /// Reads raw trackpad touches from the private MultitouchSupport framework.
 final class MultitouchBridge {
     static let shared = MultitouchBridge()
     var onFrame: (([TouchPoint], Double) -> Void)?
+    var onMouseFrame: (([TouchPoint], Double) -> Void)?
 
     private var handle: UnsafeMutableRawPointer?
     private var deviceList: CFArray?
     private var devices: [UnsafeRawPointer] = []
+    private var mice: [UnsafeRawPointer] = []
 
     fileprivate func deliver(_ points: [TouchPoint], _ timestamp: Double) {
         DispatchQueue.main.async { [weak self] in self?.onFrame?(points, timestamp) }
+    }
+
+    fileprivate func deliverMouse(_ points: [TouchPoint], _ timestamp: Double) {
+        DispatchQueue.main.async { [weak self] in self?.onMouseFrame?(points, timestamp) }
     }
 
     /// Returns the number of multitouch devices that were started.
@@ -81,7 +104,14 @@ final class MultitouchBridge {
             if let dimensions {
                 var w: Int32 = 0, h: Int32 = 0
                 dimensions(device, &w, &h)
-                if h >= w { continue }
+                if h >= w {
+                    if Settings.shared.useMagicMouse, MagicMouse.isMouse(device, handle: handle, width: w, height: h) {
+                        register(device, mouseFrameCallback)
+                        startDevice(device, 0)
+                        mice.append(device)
+                    }
+                    continue
+                }
             }
             register(device, frameCallback)
             startDevice(device, 0)
@@ -100,8 +130,13 @@ final class MultitouchBridge {
                 unregister(device, frameCallback)
                 stopDevice(device)
             }
+            for device in mice {
+                unregister(device, mouseFrameCallback)
+                stopDevice(device)
+            }
         }
         devices.removeAll()
+        mice.removeAll()
         deviceList = nil
     }
 }
