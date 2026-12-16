@@ -25,7 +25,7 @@ Free to use, source-available. Pro is $5 once, no subscription.</p>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/gestures.png" width="760" alt="The EdgeSlide home screen: a map of the trackpad on the left, the list of gestures on the right">
+  <img src="docs/demo.gif" width="760" alt="A tour of the EdgeSlide window: Gestures, Presets, Settings and Pro. A map of the trackpad on the left, the list of gestures on the right">
 </p>
 
 ## What it does
