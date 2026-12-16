@@ -75,9 +75,15 @@ final class Settings {
         set { d.set(Array(newValue), forKey: "pausedApps") }
     }
 
+    /// Magic Mouse gestures (untested on hardware), off by default.
+    var useMagicMouse: Bool {
+        get { flag("useMagicMouse", false) }
+        set { d.set(newValue, forKey: "useMagicMouse") }
+    }
+
     func resetToDefaults() {
         for key in ["enabled", "edgeWidth", "haptics", "freezeCursor", "precision",
-                    "externalBrightness", "checkUpdates", "showOverlay", "showHomeAtLaunch", "pausedApps"] {
+                    "externalBrightness", "checkUpdates", "showOverlay", "showHomeAtLaunch", "pausedApps", "useMagicMouse"] {
             d.removeObject(forKey: key)
         }
     }

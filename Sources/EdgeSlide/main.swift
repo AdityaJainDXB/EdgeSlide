@@ -2,6 +2,7 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let engine = GestureEngine()
+    private let mouseEngine = GestureEngine()
     private var status: StatusController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -14,6 +15,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         MultitouchBridge.shared.onFrame = { [engine] touches, timestamp in
             engine.process(touches, at: timestamp)
+        }
+        MultitouchBridge.shared.onMouseFrame = { [mouseEngine] touches, timestamp in
+            mouseEngine.process(MagicMouse.remap(touches, edgeFraction: Settings.shared.edgeWidth.fraction), at: timestamp)
         }
         if MultitouchBridge.shared.start() == 0 { NSLog("EdgeSlide: no multitouch device found") }
 
@@ -34,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         engine.shutdown()
+        mouseEngine.shutdown()
         MultitouchBridge.shared.stop()
     }
 }

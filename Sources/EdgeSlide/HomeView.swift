@@ -352,6 +352,7 @@ private struct SettingsView: View {
                 Toggle("Haptic feedback", isOn: bind({ s.haptics }, { s.haptics = $0 }))
                 Toggle("Freeze the pointer while sliding volume or brightness", isOn: bind({ s.freezeCursor }, { s.freezeCursor = $0 }))
                 Toggle("Precision mode (sliders move at half speed)", isOn: bind({ s.precision }, { s.precision = $0 }))
+                Toggle("Use Magic Mouse (experimental)", isOn: bind({ s.useMagicMouse }, { s.useMagicMouse = $0; MultitouchBridge.shared.start() }))
                 Toggle("Check GitHub once a day for a new version", isOn: bind({ s.checkUpdates }, { s.checkUpdates = $0 }))
                 Toggle("Show EdgeSlide's own level overlay", isOn: bind({ s.showOverlay }, { s.showOverlay = $0 }))
                 Toggle("Brightness follows the display under the pointer (external monitors via DDC) · Pro",
