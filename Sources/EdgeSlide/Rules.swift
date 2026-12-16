@@ -266,6 +266,9 @@ struct Rule: Codable, Identifiable, Equatable {
     var gesture: Gesture
     var mods: Set<Modifier> = []
     var action: ActionSpec
+    /// Optional app scope (see AppScope.swift). nil = applies everywhere. Optional so older saved rules still decode.
+    var appID: String? = nil
+    var appName: String? = nil
 
     var summary: String {
         "\(mods.symbols.isEmpty ? "" : mods.symbols + "  ")\(gesture.title) · \(spot.title)"
@@ -326,16 +329,17 @@ final class RuleStore: ObservableObject {
     // Lookups used by the gesture engine ---------------------------------------
 
     private func matches(_ spot: Spot, _ held: Set<Modifier>) -> [Rule] {
-        rules.filter { $0.enabled && $0.spot == spot && $0.mods.isSubset(of: held) && Entitlements.shared.allows($0) }
+        rules.filter { $0.enabled && $0.spot == spot && $0.mods.isSubset(of: held) && $0.appliesInFrontApp && Entitlements.shared.allows($0) }
     }
 
     /// The most specific enabled rule for this spot, gesture and held keys.
     func rule(_ spot: Spot, _ gesture: Gesture, _ held: Set<Modifier>) -> Rule? {
-        matches(spot, held).filter { $0.gesture == gesture }.max { $0.mods.count < $1.mods.count }
+        matches(spot, held).filter { $0.gesture == gesture }
+            .max { ($0.mods.count, $0.appID == nil ? 0 : 1) < ($1.mods.count, $1.appID == nil ? 0 : 1) }
     }
 
     func hasAnyRule(_ spot: Spot, _ held: Set<Modifier>) -> Bool { !matches(spot, held).isEmpty }
-    func existsAnywhere(_ spot: Spot) -> Bool { rules.contains { $0.enabled && $0.spot == spot && Entitlements.shared.allows($0) } }
+    func existsAnywhere(_ spot: Spot) -> Bool { rules.contains { $0.enabled && $0.spot == spot && $0.appliesInFrontApp && Entitlements.shared.allows($0) } }
 
     func maxTapCount(_ spot: Spot, _ held: Set<Modifier>) -> Int {
         matches(spot, held).compactMap { $0.gesture.tapCount }.max() ?? 0
