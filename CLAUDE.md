@@ -14,6 +14,7 @@ Source-available macOS menu-bar app (Swift, SwiftPM) that turns trackpad edges i
 
 One line per commit, newest first: date, what changed, what is left open.
 
+- 16 Dec 2026: Pro on sale: CHECKOUT filled in web/pro.html, Whop plan plan_8Vpl1pwPtgtqY visible (owner said yes after a working test purchase). Open: Whop account verification, gesture screen recording, notarization, custom domain.
 - 16 Dec 2026: demo GIF (docs/demo.gif, window-only capture of the four tabs) on README and home page. Owner reports a test purchase and hardware tests worked. Open: fill CHECKOUT and make plan_8Vpl1pwPtgtqY visible once owner says go; gesture-in-action GIF still needs a screen recording.
 - 16 Dec 2026: key delivery without email: POST /claim returns the key for a Whop payment id (thank-you page and Lost my key). Worker address filled in pro.html (owner said OK, not preferred); CHECKOUT still empty so Pro stays off sale. Webhook created in Whop; secrets set (SIGNING_KEY, EMAIL_PEPPER, WHOP_WEBHOOK_SECRET, MAIL_API_KEY). Open: one real test purchase, then fill CHECKOUT and make plan_8Vpl1pwPtgtqY visible.
 - 16 Dec 2026: daily licence check (refunds, 3 Macs) via POST /check, optional GitHub update notice, universal build, privacy wording updated. Open: re-tag mac-v1.0.0 for the release; MAIL_API_KEY, WHOP_WEBHOOK_SECRET, verified MAIL_FROM; Intel untested.
