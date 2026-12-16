@@ -29,3 +29,7 @@ In Safari, Chrome, Brave, Edge and Arc, the video element is seeked directly (fu
 ## The home screen
 
 Clickable trackpad map, the list of gestures with on/off switches, an editor with a **Try it** button, 16 presets, and Settings (export, import, reset).
+
+## Sharing presets
+
+Right-click a preset (or use **Copy my rules as a link**) to copy an `edgeslide://preset?d=…` link. Opening or pasting one lists its rules, and any app, file or shell command it runs, before anything is added.

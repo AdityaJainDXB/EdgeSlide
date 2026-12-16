@@ -24,6 +24,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>${VERSION}</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
+  <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>local.edgeslide.preset</string><key>CFBundleURLSchemes</key><array><string>edgeslide</string></array></dict></array>
   <key>NSAppleEventsUsageDescription</key><string>EdgeSlide seeks the video in your browser so sliding the bottom edge scrubs smoothly.</string>
 </dict></plist>
 PLIST
