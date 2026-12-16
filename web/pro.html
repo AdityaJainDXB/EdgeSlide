@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing | EdgeSlide</title>
+<meta name="description" content="EdgeSlide is free. Pro is a one-time $5 lifetime key for custom gestures, video scrubbing and more.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#09080d">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://adityajaindxb.github.io/EdgeSlide/pro.html">
+<meta property="og:site_name" content="EdgeSlide">
+<meta property="og:title" content="Pricing | EdgeSlide">
+<meta property="og:description" content="EdgeSlide is free. Pro is a one-time $5 lifetime key for custom gestures, video scrubbing and more.">
+<meta property="og:image" content="https://adityajaindxb.github.io/EdgeSlide/assets/og.png">
+<meta property="og:url" content="https://adityajaindxb.github.io/EdgeSlide/pro.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="top" aria-label="Main"><div class="in"><a class="logo" href="./"><img src="assets/icon-48.png" alt="" width="26" height="26"> EdgeSlide</a><div class="links"><a href="./">Home</a><a href="pro.html">Pricing</a><a href="support.html">Support</a></div></div></nav>
+<main>
+<div class="prose" style="max-width:860px">
+  <h1>Free to use. $5 for the rest.</h1>
+  <p>One payment, one key, yours for good. No subscription, every 1.x update included, up to 3 of your Macs.</p>
+
+  <div class="grid g2" style="margin-top:28px">
+    <div class="plan"><h3>Free</h3><div class="amt">$0</div>
+      <ul><li>Volume, brightness and app switching on the edges</li><li>Any key to arm them</li><li>Swap which edge does what</li><li>Haptics, pointer freeze, precision mode, edge width</li><li>Pause in chosen apps, launch at login</li></ul>
+      <a class="btn" href="https://github.com/AdityaJainDXB/EdgeSlide/releases/latest">Download</a></div>
+    <div class="plan hot"><h3>Pro</h3><div class="amt">$5 <small>once, for life</small></div>
+      <ul><li>Everything in Free</li><li>Your own gestures: taps, double and triple taps, press and hold, flicks</li><li>Corners, and three- and four-finger gestures</li><li>Scrub video, keyboard backlight, external monitor brightness</li><li>Open apps, websites and files; shell commands; Shortcuts; keyboard shortcuts</li><li>Mission Control, lock, screenshots, dark mode and more</li><li>16 presets, export and import</li></ul>
+      <a class="btn pri" id="buy" href="#" aria-disabled="true">Pro isn't on sale yet</a>
+      <p class="note" id="buyNote">Pro goes on sale soon. The free app is complete in the meantime.</p></div>
+  </div>
+
+  <h2>How buying works</h2>
+  <ul>
+    <li>You pay on Whop, by card or Apple Pay. EdgeSlide never sees your card.</li>
+    <li>Your key is emailed to the address you paid with, usually within a couple of minutes. Check spam too.</li>
+    <li>Open EdgeSlide, go to the <em>Pro</em> tab, paste the key and press <em>Activate</em>. It is checked on your Mac, offline.</li>
+    <li>All sales are final, except where the law requires a refund. See the <a href="terms.html">terms</a>.</li>
+  </ul>
+
+  <h2 id="recover">Lost my key?</h2>
+  <p>Enter the email you paid with. If it matches a purchase, the key is sent to that address again. It is never shown on this page.</p>
+  <form class="recover" id="recoverForm">
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required aria-label="Email address you paid with">
+    <button class="btn" type="submit" id="recoverBtn">Send my key again</button>
+  </form>
+  <p class="note" id="recoverMsg" role="status"></p>
+</div>
+</main>
+<footer><div class="in"><span>© 2026 Aditya Jain</span><a href="./">Home</a><a href="pro.html">Pricing</a><a href="support.html">Support</a><a href="terms.html">Terms and privacy</a><a class="sp" href="https://github.com/AdityaJainDXB/EdgeSlide">GitHub</a></div></footer>
+<script>
+// Set these two when sales open (see server/license-worker/README.md). Empty means "not on sale yet".
+const WORKER = '';
+const CHECKOUT = '';
+(function(){
+  var buy=document.getElementById('buy'),note=document.getElementById('buyNote');
+  if(CHECKOUT){buy.href=CHECKOUT;buy.removeAttribute('aria-disabled');buy.textContent='Get Pro · $5 once';note.textContent='Secure checkout on Whop. Your key arrives by email.'}
+  else{buy.addEventListener('click',function(e){e.preventDefault()})}
+  var form=document.getElementById('recoverForm'),msg=document.getElementById('recoverMsg'),btn=document.getElementById('recoverBtn');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!WORKER){msg.textContent='Key recovery opens when sales do.';return}
+    btn.disabled=true;msg.textContent='Sending...';
+    fetch(WORKER+'/recover',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value})})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(x){msg.textContent=x.ok?x.j.message:(x.j.error||'Something went wrong.')})
+      .catch(function(){msg.textContent='Could not reach the server. Try again in a minute.'})
+      .then(function(){btn.disabled=false});
+  });
+})();
+</script>
+</body>
+</html>

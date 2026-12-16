@@ -1,0 +1,37 @@
+name: Report a bug
+description: Something in EdgeSlide does not work
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: EdgeSlide version and macOS version
+      placeholder: "0.1.0, macOS 15.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: trackpad
+    attributes:
+      label: Which trackpad?
+      options: [Built-in, Magic Trackpad, Not sure]
+    validations:
+      required: true
+  - type: checkboxes
+    id: access
+    attributes:
+      label: Accessibility
+      options:
+        - label: EdgeSlide is switched on in System Settings, Privacy and Security, Accessibility
+  - type: textarea
+    id: log
+    attributes:
+      label: Anything else
+      description: Which gesture, which key you were holding, which app was in front. Please do not paste your licence key.

@@ -1,0 +1,31 @@
+# Features
+
+## Zones
+
+Four edges (left, right, top, bottom), four corners, and three- or four-finger gestures anywhere. Edge and corner zones are a few per cent of the trackpad wide, set by **Edge width** in Settings.
+
+## Gestures
+
+Slide, tap, double-tap, triple-tap, press and hold (0.55 s), and flick up, down, left or right.
+
+## While holding
+
+Any combination of ⌃ ⌥ ⇧ ⌘. The most specific rule wins: a rule that needs ⌃⌥ beats one that needs only ⌃. A gesture with no key held does nothing, and the pointer is not frozen.
+
+## Actions
+
+Continuous (follow your finger): volume, brightness, keyboard backlight, switch apps, scrub video, skip tracks, scroll.
+
+One-shot: play/pause, mute, volume and brightness steps, sleep display, screen saver, dark mode, Mission Control, Spotlight, lock screen, screenshots, middle/right/double click, open app, open URL, open file or folder, run a shell command, run a Shortcut, press a keyboard shortcut.
+
+## Smoothness
+
+The finger position is low-pass filtered. Brightness and keyboard backlight ease to the target about 100 times a second instead of jumping with each touch frame. Volume writes only when the change is large enough to matter. A light haptic tick every sixteenth of the range.
+
+## Video scrubbing
+
+In Safari, Chrome, Brave, Edge and Arc, the video element is seeked directly (full trackpad width is about 2.5 minutes), throttled so it never queues up. This needs *Allow JavaScript from Apple Events* in the browser. Everywhere else, or if that is off, the arrow keys are used.
+
+## The home screen
+
+Clickable trackpad map, the list of gestures with on/off switches, an editor with a **Try it** button, 16 presets, and Settings (export, import, reset).

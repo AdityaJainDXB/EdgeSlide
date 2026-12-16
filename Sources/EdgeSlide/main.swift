@@ -1,0 +1,44 @@
+import AppKit
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let engine = GestureEngine()
+    private var status: StatusController?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        status = StatusController()
+
+        if !AXIsProcessTrusted() {
+            _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+        }
+
+        MultitouchBridge.shared.onFrame = { [engine] touches, timestamp in
+            engine.process(touches, at: timestamp)
+        }
+        if MultitouchBridge.shared.start() == 0 { NSLog("EdgeSlide: no multitouch device found") }
+
+        // Devices stop reporting after sleep, so start them again on wake.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { MultitouchBridge.shared.start() }
+        }
+
+        if Settings.shared.showHomeAtLaunch { HomeWindow.shared.show() }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        HomeWindow.shared.show()
+        return true
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        engine.shutdown()
+        MultitouchBridge.shared.stop()
+    }
+}
+
+let app = NSApplication.shared
+let delegate = AppDelegate()
+app.delegate = delegate
+app.setActivationPolicy(.accessory)
+app.run()

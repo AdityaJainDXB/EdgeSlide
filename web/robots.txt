@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://adityajaindxb.github.io/EdgeSlide/sitemap.xml

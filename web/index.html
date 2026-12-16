@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EdgeSlide: Trackpad Edge Sliders and Custom Gestures for Mac</title>
+<meta name="description" content="Slide along the edge of your Mac's trackpad to change the volume, brightness and apps, scrub video like the old Touch Bar, and build your own gestures. Free, Pro is $5 once.">
+<meta property="og:site_name" content="EdgeSlide">
+<meta property="og:title" content="EdgeSlide: your trackpad, with edges that do things">
+<meta property="og:description" content="Volume, brightness, app switching and video scrubbing from the edges of your Mac's trackpad, plus your own gestures. Free, Pro is $5 once.">
+<meta property="og:image" content="https://adityajaindxb.github.io/EdgeSlide/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EdgeSlide icon and the words: your trackpad, with edges that do things">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adityajaindxb.github.io/EdgeSlide/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://adityajaindxb.github.io/EdgeSlide/assets/og.png">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://adityajaindxb.github.io/EdgeSlide/">
+<link rel="alternate" type="text/plain" href="llms.txt" title="EdgeSlide in plain text, for AI assistants">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EdgeSlide","operatingSystem":"macOS 13+","applicationCategory":"UtilitiesApplication","description":"Turns the edges of a Mac trackpad into sliders for volume, brightness, app switching and video scrubbing, and lets you build your own gestures.","url":"https://adityajaindxb.github.io/EdgeSlide/","author":{"@type":"Person","name":"Aditya Jain"},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro","price":"5","priceCurrency":"USD"}]}</script>
+<meta name="theme-color" content="#09080d">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/icon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="top" aria-label="Main"><div class="in">
+  <a class="logo" href="./"><img src="assets/icon-48.png" alt="" width="26" height="26"> EdgeSlide</a>
+  <div class="links">
+    <a class="hide-s" href="#features">Features</a>
+    <a class="hide-s" href="#build">Build your own</a>
+    <a href="pro.html">Pricing</a>
+    <a class="btn pri" style="padding:9px 16px;font-size:14px" href="https://github.com/AdityaJainDXB/EdgeSlide/releases/latest">Download</a>
+  </div>
+</div></nav>
+
+<main>
+<header class="hero"><div class="wrap">
+  <img class="icon" src="assets/icon-180.png" alt="EdgeSlide app icon" width="84" height="84">
+  <span class="eyebrow">For Mac · Free · Pro is $5 once</span>
+  <h1>Your trackpad, with <em>edges</em> that do things.</h1>
+  <p class="lead">Hold <span class="kbd">⌃</span> and slide along the edge of your trackpad to change the volume, the brightness or the app you're in. Scrub a video like the old Touch Bar. Build your own gestures for everything else.</p>
+  <div class="cta">
+    <a class="btn pri" href="https://github.com/AdityaJainDXB/EdgeSlide/releases/latest">Download for Mac</a>
+    <a class="btn" href="pro.html">See Pro · $5 once</a>
+  </div>
+  <p class="fine">macOS 13 or later, Apple silicon. No account, no ads, no tracking.</p>
+
+  <div class="demo" id="demo">
+    <div class="pad" id="pad" role="application" aria-label="Interactive trackpad demo. Drag along an edge.">
+      <div class="zone t" data-z="t"><span>Switch apps</span></div>
+      <div class="zone b" data-z="b"><span>Scrub video</span></div>
+      <div class="zone l" data-z="l"><span>Brightness</span></div>
+      <div class="zone r" data-z="r"><span>Volume</span></div>
+      <div class="center"><div class="readout" id="readout"><small>Try it</small>Drag along an edge</div><div class="bar" id="bar" hidden><i></i></div></div>
+      <div class="finger" id="finger"></div>
+    </div>
+    <p class="hint">This is a demo. On your Mac, hold <span class="kbd">⌃</span> first, then slide along the real edge.</p>
+  </div>
+</div></header>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="sub">There is nothing to learn. The edges of the trackpad become sliders.</p>
+  <div class="grid g3 steps">
+    <div class="card"><h3>Hold a key</h3><p>Hold <span class="kbd">⌃</span>, or any key you choose. Without it nothing happens, so normal trackpad use is never touched.</p></div>
+    <div class="card"><h3>Slide an edge</h3><p>Right is volume, left is brightness, top switches apps, bottom scrubs video. The pointer stays still while you slide.</p></div>
+    <div class="card"><h3>Make it yours</h3><p>Swap the edges, add taps, flicks and corners, and have a swipe open an app, run a command or press a shortcut.</p></div>
+  </div>
+</div></section>
+
+<section id="features" style="padding-top:20px"><div class="wrap">
+  <h2>What's in it</h2>
+  <p class="sub">The things it's known for are free. The power tools are Pro.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Volume <span class="tag free">Free</span></h3><p>Slide the right edge. A light haptic tick every step, and it follows your finger without jumping.</p></div>
+    <div class="card"><h3>Brightness <span class="tag free">Free</span></h3><p>Slide the left edge. It eases to where you are, so it is as smooth as the volume.</p></div>
+    <div class="card"><h3>Switch apps <span class="tag free">Free</span></h3><p>Slide the top edge to move through your open apps without reaching for ⌘Tab.</p></div>
+    <div class="card"><h3>Scrub video <span class="tag pro">Pro</span></h3><p>Slide the bottom edge to seek, like the old Touch Bar. In Safari, Chrome, Brave, Edge and Arc it follows your finger exactly, so it works on YouTube.</p></div>
+    <div class="card"><h3>Keyboard backlight <span class="tag pro">Pro</span></h3><p>Hold ⌥ and slide the bottom edge to set the keyboard light.</p></div>
+    <div class="card"><h3>External displays <span class="tag pro">Pro</span></h3><p>Brightness follows the monitor under your pointer, over DDC on supported displays.</p></div>
+  </div>
+</div></section>
+
+<section id="build" style="padding-top:20px"><div class="wrap">
+  <h2>Build your own gestures <span class="tag pro" style="vertical-align:middle">Pro</span></h2>
+  <p class="sub">Pick one from each column. That is over 30,000 combinations.</p>
+  <div class="build">
+    <div class="card"><h3>1 · Where</h3><div class="chips"><span class="chip">Left edge</span><span class="chip">Right edge</span><span class="chip">Top edge</span><span class="chip">Bottom edge</span><span class="chip">Any corner</span><span class="chip">3 fingers</span><span class="chip">4 fingers</span></div></div>
+    <div class="card"><h3>2 · What you do</h3><div class="chips"><span class="chip">Slide</span><span class="chip">Tap</span><span class="chip">Double-tap</span><span class="chip">Triple-tap</span><span class="chip">Press and hold</span><span class="chip">Flick</span></div></div>
+    <div class="card"><h3>3 · Holding</h3><div class="chips"><span class="chip">⌃ Control</span><span class="chip">⌥ Option</span><span class="chip">⇧ Shift</span><span class="chip">⌘ Command</span><span class="chip">or any mix</span></div></div>
+    <div class="card"><h3>4 · What happens</h3><div class="chips"><span class="chip">Open an app</span><span class="chip">Open a website</span><span class="chip">Run a command</span><span class="chip">Run a Shortcut</span><span class="chip">Press a shortcut</span><span class="chip">Lock screen</span><span class="chip">Screenshot</span><span class="chip">Dark mode</span><span class="chip">and 30 more</span></div></div>
+  </div>
+  <p style="margin-top:34px"><img class="shot" src="assets/screenshots/gestures.png" alt="The EdgeSlide home screen showing a map of the trackpad and the list of gestures" width="880" loading="lazy"></p>
+</div></section>
+
+<section id="pricing"><div class="wrap price">
+  <h2 style="text-align:center">Free to use. $5 for the rest.</h2>
+  <p class="sub" style="margin:0 auto 34px;text-align:center">One payment, one key, yours for good. No subscription.</p>
+  <div class="grid g2">
+    <div class="plan"><h3>Free</h3><div class="amt">$0</div>
+      <ul><li>Volume, brightness and app switching on the edges</li><li>Any key to arm them</li><li>Swap which edge does what</li><li>Haptics, pointer freeze, precision mode</li><li>Pause in chosen apps, launch at login</li></ul>
+      <a class="btn" href="https://github.com/AdityaJainDXB/EdgeSlide/releases/latest">Download</a></div>
+    <div class="plan hot"><h3>Pro</h3><div class="amt">$5 <small>once, for life</small></div>
+      <ul><li>Everything in Free</li><li>Your own gestures: taps, flicks, corners, multi-finger</li><li>Scrub video, keyboard backlight, external displays</li><li>Open apps, websites and files; shell commands; Shortcuts</li><li>16 presets, export and import</li></ul>
+      <a class="btn pri" href="pro.html">Get Pro</a></div>
+  </div>
+</div></section>
+
+<section id="faq" style="padding-top:10px"><div class="wrap" style="max-width:760px">
+  <h2>Questions</h2>
+  <details><summary>Why do I have to hold a key?</summary><p>So it never gets in the way. Without the key held, your trackpad behaves exactly as normal and the pointer is never frozen. You can pick any key, or several, in the app.</p></details>
+  <details><summary>It says the app can't be opened.</summary><p>EdgeSlide isn't notarized by Apple yet. Right-click it and choose Open, or go to System Settings, Privacy and Security, and click Open Anyway. Then switch it on under Accessibility so it can read the trackpad.</p></details>
+  <details><summary>Does it work on a Magic Trackpad? A Magic Mouse?</summary><p>Yes to the built-in trackpad and a Magic Trackpad. A Magic Mouse is ignored on purpose.</p></details>
+  <details><summary>How does video scrubbing work?</summary><p>In Safari, Chrome, Brave, Edge and Arc the video is seeked directly, in proportion to your finger. That needs <em>Allow JavaScript from Apple Events</em> turned on in the browser once. Everywhere else, EdgeSlide uses the arrow keys.</p></details>
+  <details><summary>What does Pro cost, and how long does it last?</summary><p>$5, once. It's a lifetime key for 1.x updates, for up to 3 of your Macs. There is no subscription.</p></details>
+  <details><summary>Is it safe? Does it collect anything?</summary><p>No analytics, no accounts, no ads. The app makes no network connections at all, and your key is checked on your Mac. The code is <a href="https://github.com/AdityaJainDXB/EdgeSlide">public on GitHub</a> so you can read it.</p></details>
+  <details><summary>I lost my key.</summary><p>Use <a href="pro.html#recover">Lost my key?</a> with the email you paid with. It is sent to that address.</p></details>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <span>© 2026 Aditya Jain. EdgeSlide is source-available.</span>
+  <a href="https://github.com/AdityaJainDXB/EdgeSlide">GitHub</a>
+  <a href="support.html">Support</a>
+  <a href="terms.html">Terms and privacy</a>
+  <a class="sp" href="https://adityajaindxb.github.io/NotchApples/">Also by Aditya: Notch Apple</a>
+</div></footer>
+
+<script>
+(function(){
+  var pad=document.getElementById('pad'),finger=document.getElementById('finger'),readout=document.getElementById('readout'),
+      bar=document.getElementById('bar'),fill=bar.firstElementChild,zones={};
+  pad.querySelectorAll('.zone').forEach(function(z){zones[z.dataset.z]=z});
+  var apps=['Safari','Mail','Notes','Xcode','Music'];
+  var locked=null;
+  function zoneAt(x,y){ if(x>.88)return'r'; if(x<.12)return'l'; if(y<.16)return't'; if(y>.84)return'b'; return null }
+  function clamp(v){return Math.max(0,Math.min(1,v))}
+  function show(z,x,y){
+    var v;
+    if(z==='r'){v=clamp(1-(y-.14)/.72);set('Volume',Math.round(v*100)+'%',v)}
+    else if(z==='l'){v=clamp(1-(y-.14)/.72);set('Brightness',Math.round(v*100)+'%',v)}
+    else if(z==='t'){v=clamp((x-.14)/.72);var i=Math.min(apps.length-1,Math.floor(v*apps.length));set('Switch apps',apps[i],null)}
+    else if(z==='b'){v=clamp((x-.14)/.72);var s=Math.round(v*240);set('Scrub video',Math.floor(s/60)+':'+('0'+s%60).slice(-2)+' / 4:00',v)}
+  }
+  function set(label,text,v){
+    readout.innerHTML='<small>'+label+'</small>'+text;
+    if(v==null){bar.hidden=true}else{bar.hidden=false;fill.style.width=(v*100)+'%'}
+  }
+  function pos(e){var r=pad.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
+  function move(e){
+    var p=pos(e);finger.style.left=(clamp(p.x)*100)+'%';finger.style.top=(clamp(p.y)*100)+'%';
+    if(locked){show(locked,p.x,p.y)}
+    else{Object.keys(zones).forEach(function(k){zones[k].classList.toggle('on',zoneAt(p.x,p.y)===k)})}
+  }
+  pad.addEventListener('pointerdown',function(e){
+    var p=pos(e),z=zoneAt(p.x,p.y);
+    pad.classList.add('live');pad.setPointerCapture(e.pointerId);
+    if(z){locked=z;Object.keys(zones).forEach(function(k){zones[k].classList.toggle('on',k===z)})}
+    move(e);
+  });
+  pad.addEventListener('pointermove',function(e){if(pad.classList.contains('live')||e.pointerType==='mouse')move(e)});
+  function end(){pad.classList.remove('live');locked=null;Object.keys(zones).forEach(function(k){zones[k].classList.remove('on')})}
+  pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+  pad.addEventListener('pointerleave',function(){if(!locked){Object.keys(zones).forEach(function(k){zones[k].classList.remove('on')})}});
+})();
+</script>
+</body>
+</html>

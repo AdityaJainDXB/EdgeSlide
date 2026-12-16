@@ -1,0 +1,11 @@
+# EdgeSlide
+
+> A macOS menu-bar app that turns the edges of the Mac trackpad into sliders (volume, brightness, app switching, video scrubbing) and lets you build your own trackpad gestures. Free to use; Pro is a one-time $5 lifetime key. Made by Aditya Jain. Source-available.
+
+- Hold Control and slide along an edge: right = volume, left = brightness, top = switch apps, bottom = scrub video (Pro).
+- Free: the three edge sliders, any key, swap edges, haptics, pointer freeze, precision mode, pause per app.
+- Pro ($5 once, up to 3 Macs): custom gestures (taps, flicks, corners, multi-finger), open apps/URLs/files, shell commands, Shortcuts, keyboard shortcuts, system actions, video scrubbing, keyboard backlight, external monitor brightness, presets, export/import.
+- Requires macOS 13+ on Apple silicon. Not notarized: right-click, Open the first time. Needs Accessibility permission.
+- No analytics, no accounts, the app makes no network connections.
+
+Links: https://adityajaindxb.github.io/EdgeSlide/ · https://github.com/AdityaJainDXB/EdgeSlide · pricing: pro.html · support: support.html

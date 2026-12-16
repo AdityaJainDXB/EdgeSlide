@@ -1,0 +1,11 @@
+.build/
+build/
+.swiftpm/
+node_modules/
+.wrangler/
+.dev.vars
+.DS_Store
+*.hex
+*.pem
+owner-key*
+signing-*

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support and FAQ
+    url: https://github.com/AdityaJainDXB/EdgeSlide/blob/main/SUPPORT.md
+    about: Licence keys, permissions, privacy and where to get help.
+  - name: Lost your Pro key?
+    url: https://adityajaindxb.github.io/EdgeSlide/pro.html#recover
+    about: Enter the email you paid with and the key is sent to it again.
