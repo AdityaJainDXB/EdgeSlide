@@ -7,6 +7,8 @@ import AppKit
 ///  - zones with no rule for the keys you are holding are ignored completely
 ///  - resting palms and typing never start anything
 final class GestureEngine {
+    /// Each engine (trackpad, Magic Mouse) owns its drag state, so one cannot release the other's.
+    private let drag = PointerDrag()
     private let settings = Settings.shared
     private let store = RuleStore.shared
     private let controls = SystemControls.shared
@@ -183,8 +185,8 @@ final class GestureEngine {
             tr.smoother = LevelSmoother(start: tr.level) { [controls] in controls.setKeyboardBrightness($0) }
         case .scrubVideo: VideoScrubber.shared.reset()
         case .switchApps: controls.appSwitcherBegin()
-        case .moveWindow: PointerDrag.shared.beginMoveWindow()
-        case .holdClickDrag: PointerDrag.shared.beginHold()
+        case .moveWindow: drag.beginMoveWindow()
+        case .holdClickDrag: drag.beginHold()
         default: break
         }
         tr.applied = tr.level
@@ -231,8 +233,8 @@ final class GestureEngine {
         case .scroll:
             let pixels = delta * 1400
             if vertical { controls.scroll(dx: 0, dy: -pixels) } else { controls.scroll(dx: pixels, dy: 0) }
-        case .moveWindow: PointerDrag.shared.moveWindow(by: CGFloat(delta), vertical: vertical)
-        case .holdClickDrag: PointerDrag.shared.holdDrag(by: CGFloat(delta), vertical: vertical)
+        case .moveWindow: drag.moveWindow(by: CGFloat(delta), vertical: vertical)
+        case .holdClickDrag: drag.holdDrag(by: CGFloat(delta), vertical: vertical)
         default:
             break
         }
@@ -258,6 +260,11 @@ final class GestureEngine {
         }
     }
 
+    /// Lets go of a held click or window move (sleep, fast user switching, another app coming to the front).
+    func cancelDragIfActive() {
+        if let tr = track, tr.engaged, tr.kind == .moveWindow || tr.kind == .holdClickDrag { cancelTrack() }
+    }
+
     private func cancelTrack() {
         longPressWork?.cancel()
         if let tr = track { endAction(tr) }
@@ -269,7 +276,7 @@ final class GestureEngine {
         tr.smoother?.finish()
         if tr.frozen { CursorFreezer.shared.release() }
         if tr.engaged, tr.kind == .switchApps { controls.appSwitcherEnd() }
-        if tr.engaged, tr.kind == .moveWindow || tr.kind == .holdClickDrag { PointerDrag.shared.releaseAll() }
+        if tr.engaged, tr.kind == .moveWindow || tr.kind == .holdClickDrag { drag.releaseAll() }
     }
 
     /// Always re-attach the cursor, even when the app quits mid-slide.

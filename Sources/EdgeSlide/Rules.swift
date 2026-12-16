@@ -291,7 +291,7 @@ final class RuleStore: ObservableObject {
 
     init() {
         if let data = UserDefaults.standard.data(forKey: key),
-           let stored = try? JSONDecoder().decode([Rule].self, from: data) {
+           let stored = try? JSONDecoder().decode(LossyRules.self, from: data).rules {
             rules = stored
         } else {
             rules = Self.defaults()
@@ -402,4 +402,21 @@ final class Live: ObservableObject {
     static let shared = Live()
     @Published var activeSpot: Spot?
     @Published var message = "Hold your keys and touch the trackpad to try a gesture."
+}
+
+
+/// Decodes each saved rule on its own and skips the ones this version cannot read, so an older
+/// build that meets a newer action loses that one rule instead of all of them.
+struct LossyRules: Decodable {
+    let rules: [Rule]
+    private struct Slot: Decodable {
+        let rule: Rule?
+        init(from decoder: Decoder) throws { rule = try? Rule(from: decoder) }
+    }
+    init(from decoder: Decoder) throws {
+        var c = try decoder.unkeyedContainer()
+        var out: [Rule] = []
+        while !c.isAtEnd { if let r = try c.decode(Slot.self).rule { out.append(r) } }
+        rules = out
+    }
 }

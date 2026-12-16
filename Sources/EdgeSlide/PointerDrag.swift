@@ -14,8 +14,6 @@ import ApplicationServices
 /// An edge slide is one-dimensional, so a vertical edge moves things up and down and a horizontal
 /// edge moves them left and right.
 final class PointerDrag {
-    static let shared = PointerDrag()
-
     /// Screen points of pointer or window travel for a full-length slide (delta 1.0).
     static let pixelsPerUnit: CGFloat = 1400
 

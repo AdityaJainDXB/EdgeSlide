@@ -109,6 +109,7 @@ final class VideoScrubber {
     func reset() {
         arrowAccumulator = 0
         browserBlocked = []
+        queue.async { [self] in pending = 0 }
     }
 
     // MARK: Arrow keys
@@ -142,19 +143,24 @@ final class VideoScrubber {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
         p.arguments = ["-e", browser.script(js)]
-        let err = Pipe(), out = Pipe()
-        p.standardError = err
+        // One pipe for both streams, so neither can fill up and stall the other.
+        let out = Pipe()
+        p.standardError = out
         p.standardOutput = out
         do {
             try p.run()
         } catch { running = false; return }
-        // Read before waiting so a full pipe can never stall osascript.
-        let errText = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        // A hung browser or an unanswered Automation prompt must not freeze scrubbing for good.
+        var timedOut = false
+        let kill = DispatchWorkItem { timedOut = true; if p.isRunning { p.terminate() } }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 2.5, execute: kill)
         let outText = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        let errText = outText
         p.waitUntilExit()
+        kill.cancel()
 
         var failure: Failure?
-        if p.terminationStatus != 0 {
+        if p.terminationStatus != 0 || timedOut {
             let e = errText.lowercased()
             if e.contains("turned off") || e.contains("allow javascript") { failure = .javaScriptOff }
             else if e.contains("-1743") || e.contains("not authorized") || e.contains("not allowed") { failure = .automationDenied }

@@ -28,6 +28,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { MultitouchBridge.shared.start() }
         }
 
+        // Never leave a mouse button held or a window half-moved.
+        let release: (Notification) -> Void = { [engine, mouseEngine] _ in
+            engine.cancelDragIfActive(); mouseEngine.cancelDragIfActive()
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main, using: release)
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.sessionDidResignActiveNotification, object: nil, queue: .main, using: release)
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main, using: release)
+
         if Settings.shared.showHomeAtLaunch { HomeWindow.shared.show() }
     }
 
