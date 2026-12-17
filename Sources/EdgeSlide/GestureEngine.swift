@@ -223,7 +223,14 @@ final class GestureEngine {
             haptic()
         case .scrubVideo:
             let gain: Float = settings.precision ? 0.4 : 1.0
-            VideoScrubber.shared.scrub(seconds: Double(delta * gain * VideoScrubber.secondsPerUnit))
+            let seconds = delta * gain * VideoScrubber.secondsPerUnit
+            VideoScrubber.shared.scrub(seconds: Double(seconds))
+            // A tick for every 5 s scrubbed, the same step the arrow keys take.
+            tr.accumulator += seconds
+            if abs(tr.accumulator) >= 5 {
+                tr.accumulator = tr.accumulator.truncatingRemainder(dividingBy: 5)
+                haptic()
+            }
         case .mediaSkip:
             tr.accumulator += delta
             guard abs(tr.accumulator) >= 0.12 else { return }

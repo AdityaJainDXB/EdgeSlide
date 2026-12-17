@@ -7,7 +7,7 @@
 - New slide actions: Move window and Hold click and drag.
 - 14 more presets (30 in all), and presets can be shared as `edgeslide://` links. Opening a link shows every rule, and anything that runs a command or opens an app, before it adds anything.
 - Magic Mouse support (Pro), off by default and untested on a real mouse.
-- The "Accessibility is off" note now appears on every scrub attempt, not only the first, so scrubbing never fails silently.
+- Scrubbing works in Safari and other browsers with no browser setting: it uses the arrow keys (5 s steps) and only mentions the optional smooth-seek setting once. A haptic tick now marks every 5 s scrubbed. The "Accessibility is off" note appears on every attempt, so scrubbing never fails silently.
 
 ## 1.0.0
 

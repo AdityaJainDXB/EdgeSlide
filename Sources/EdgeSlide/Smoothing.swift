@@ -87,6 +87,10 @@ final class VideoScrubber {
         set { lock.lock(); blockedBrowsers = newValue; lock.unlock() }
     }
     private var arrowAccumulator: Double = 0
+    /// Browsers whose JavaScript switch is off stay on arrow keys for a minute before the direct
+    /// seek is tried again, so a normal user never waits on a failing osascript call each slide.
+    private var retryAfter: [String: Date] = [:]
+    private var tippedBrowsers = Set<String>()
 
     /// Full-width swipe is about two minutes of video.
     static let secondsPerUnit: Float = 150
@@ -107,7 +111,10 @@ final class VideoScrubber {
     /// browser setting on works on the very next slide, with no restart.
     func reset() {
         arrowAccumulator = 0
-        browserBlocked = []
+        lock.lock()
+        let now = Date()
+        blockedBrowsers = blockedBrowsers.filter { (retryAfter[$0] ?? .distantPast) > now }
+        lock.unlock()
         queue.async { [self] in pending = 0 }
     }
 
@@ -172,11 +179,25 @@ final class VideoScrubber {
             pending = 0
             // No video in this tab is not the browser's fault: use the keys this once and keep trying
             // the direct seek. Anything else blocks the direct seek until the next slide.
-            if failure != .noVideo { browserBlocked = browserBlocked.union([browser.id]) }
+            if failure != .noVideo {
+                lock.lock()
+                if failure == .javaScriptOff { retryAfter[browser.id] = Date().addingTimeInterval(60) }
+                lock.unlock()
+                browserBlocked = browserBlocked.union([browser.id])
+            }
             let message: String
             switch failure {
             case .javaScriptOff:
-                message = "For smooth scrubbing in \(browser.name): \(browser.menu). Using arrow keys for now."
+                // Arrow keys work fine without any browser setting, so this is only an optional tip,
+                // shown once per run. Anything else would nag people who never wanted a dev setting.
+                lock.lock()
+                let firstTime = tippedBrowsers.insert(browser.id).inserted
+                lock.unlock()
+                DispatchQueue.main.async { [self] in sendArrowKeys(seconds) }
+                if firstTime {
+                    report(symbol: "info.circle.fill", "Scrubbing in \(browser.name) jumps 5 s at a time. Optional, for smooth scrubbing: \(browser.menu).")
+                }
+                return
             case .automationDenied:
                 message = "Allow EdgeSlide to control \(browser.name) in System Settings ▸ Privacy & Security ▸ Automation. Using arrow keys for now."
             case .noVideo:
