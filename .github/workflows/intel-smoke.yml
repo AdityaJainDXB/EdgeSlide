@@ -1,0 +1,37 @@
+name: Intel smoke test
+
+# Builds EdgeSlide on a real Intel Mac runner and checks that the app starts and keeps running.
+# It cannot test the trackpad, only that the x86_64 build launches without crashing.
+on:
+  push:
+    branches: [main]
+    paths: ['Sources/**', 'Package.swift', 'build.sh', 'Resources/**', '.github/workflows/intel-smoke.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build
+        run: ./build.sh
+      - name: Check the architectures
+        run: |
+          archs="$(lipo -archs build/EdgeSlide.app/Contents/MacOS/EdgeSlide)"
+          echo "archs: $archs"
+          case "$archs" in *x86_64*arm64*|*arm64*x86_64*) ;; *) echo "Missing a slice"; exit 1;; esac
+          uname -m
+      - name: Launch and keep it running for 8 seconds
+        run: |
+          build/EdgeSlide.app/Contents/MacOS/EdgeSlide > launch.log 2>&1 &
+          pid=$!
+          sleep 8
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "EdgeSlide is still running on $(uname -m)"
+            kill "$pid"
+          else
+            echo "EdgeSlide exited early:"; cat launch.log; exit 1
+          fi

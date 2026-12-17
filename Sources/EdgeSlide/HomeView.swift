@@ -86,8 +86,12 @@ struct HomeView: View {
                 Text(live.message).lineLimit(1)
                 if let v = online.updateVersion {
                     Spacer()
-                    Button("Version \(v) is out") { NSWorkspace.shared.open(URL(string: "https://github.com/AdityaJainDXB/EdgeSlide/releases/latest")!) }
+                    Text("Version \(v) is out").foregroundStyle(.secondary)
+                    Button("What's new") { NSWorkspace.shared.open(URL(string: "https://github.com/AdityaJainDXB/EdgeSlide/releases/tag/v\(v)")!) }
                         .buttonStyle(.link)
+                    // Same asset name the Homebrew cask downloads.
+                    Button("Download") { NSWorkspace.shared.open(URL(string: "https://github.com/AdityaJainDXB/EdgeSlide/releases/download/v\(v)/EdgeSlide-\(v).zip")!) }
+                        .buttonStyle(.borderedProminent).controlSize(.small)
                 }
             } else {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
