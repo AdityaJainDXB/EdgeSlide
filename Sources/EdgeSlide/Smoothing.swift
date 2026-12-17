@@ -87,7 +87,6 @@ final class VideoScrubber {
         set { lock.lock(); blockedBrowsers = newValue; lock.unlock() }
     }
     private var arrowAccumulator: Double = 0
-    private var warnedAccessibility = false
 
     /// Full-width swipe is about two minutes of video.
     static let secondsPerUnit: Float = 150
@@ -116,10 +115,9 @@ final class VideoScrubber {
 
     private func sendArrowKeys(_ seconds: Double) {
         if !AXIsProcessTrusted() {
-            if !warnedAccessibility {
-                warnedAccessibility = true
-                report(symbol: "hand.raised.fill", "Accessibility is off for EdgeSlide, so it cannot press keys. Turn it on in System Settings ▸ Privacy & Security ▸ Accessibility.")
-            }
+            // report() already rate-limits repeats, so say it on every slide: a one-time warning
+            // made scrubbing look dead after the first try.
+            report(symbol: "hand.raised.fill", "Accessibility is off for EdgeSlide, so it cannot press keys. Turn it on in System Settings ▸ Privacy & Security ▸ Accessibility.")
             return
         }
         arrowAccumulator += seconds
